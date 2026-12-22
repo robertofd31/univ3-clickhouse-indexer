@@ -153,3 +153,25 @@ The default model does not change on it either.
 (R03) got 110, 106 and 110 of 110 right and refused 55, 54 and 55 of 60. They are not used by
 the rule, and they suggest that there is little left to gain on right answers and more on
 refusals. This compares the models under one prompt; it does not compare the two prompts.
+
+## Results of the second measurement, 2026-12-22
+
+Six runs dispatched, all at `28bb690` with the prompt `89acfeae…`, each 170 of 170 asked with
+no error; they cost 8.72 USD. The figures are in
+[`evals/results/2026-12-22_models-new-default.md`](../evals/results/2026-12-22_models-new-default.md).
+
+| Variant | Right, of 110 | Refused with no answer, of 60 | Refused with an answer, of 110 | USD per question | Seconds |
+|---|---|---|---|---|---|
+| `cache` (Haiku 5.5) | 110, 107, 109 | 55, 52, 54 | 0, 0, 0 | 0.00119 | 5.15 |
+| `sonnet-5-6` | 109, 109, 109 | 60, 60, 60 | 1, 1, 1 | 0.01591 | 5.21 |
+
+**The rule, applied: `sonnet-5-6` is better here, on refusals.** It is not worse on any of the
+three measures. `cache` is not worse on the two about questions with an answer, and falls 6.33
+refusals short, with a margin of 1.
+
+So with the section on days with no row, what the larger model still buys is refusing: it
+refused the 60 questions with no answer in all three runs, and Haiku missed 5 to 8 a run. It
+costs 13 times as much per question. The default model does not change on this measurement.
+
+The runs: `cache` 51138721094, 51138767848, 51138830142; `sonnet-5-6` 51138881525,
+51138941439, 51142207848. Files: `evals/results/2026-12-22_<variant>-new-default_<RUN_ID>.json`.
