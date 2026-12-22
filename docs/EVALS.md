@@ -1085,7 +1085,7 @@ case `evals/results/2026-12-22_coverage-default_golden_v2_per_case.csv`, and the
 
 A pull request that changes the agent, the evaluation code, the evaluation's files or the
 prompt starts [`eval-pr.yml`](../.github/workflows/eval-pr.yml): 30 fixed cases asked once,
-in the environment `agent-eval-pr`, after the owner's approval
+in the environment `agent-eval-pr`, after an approval
 ([decision 24](../DECISIONS.md#24-a-regression-check-of-the-agent-on-pull-requests)).
 
 ```sh
