@@ -360,7 +360,8 @@ ClickHouse.
   and 0.00123 USD a question. Level is not equal: the set has few questions they miss.
   Under the present prompt `claude-sonnet-5-6` was compared with Haiku again, three runs each:
   about the same on questions with an answer, and better on refusals, 60 of 60 in every run
-  against 52 to 55, at 0.01591 and 0.00119 USD a question. The
+  against 52 to 55, at 0.01591 and 0.00119 USD a question. These prices are with the prompt
+  cached, for every model; the default does not cache it. The
   default stays `claude-haiku-5-5`, and every other figure is its own, except one run of
   `claude-sonnet-5-5` on the `dev` questions
   ([`evals/results/2026-12-22_models.md`](evals/results/2026-12-22_models.md),
