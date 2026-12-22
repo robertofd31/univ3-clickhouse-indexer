@@ -1044,7 +1044,9 @@ those guards. Golden v2, split `all`, repetitions 1, `max_usd` 1.00.
 
 One question of the first set ended in an error of the model API, so that set decides
 nothing. The owner gave his word and a dated note, pushed in `d7bfa47` before any new run,
-replaced the three. Files: `evals/results/2026-12-22_coverage-default_<RUN_ID>.json`.
+replaced the three. Counted afterwards, and deciding nothing, the first set holds the same
+guards: 107, 109 and 110 right, 53, 54 and 55 refused, none wrongly refused.
+Files: `evals/results/2026-12-22_coverage-default_<RUN_ID>.json`.
 
 | On `test` | `zero-day`, per run | Mean | New default, per run | Mean | Needed | Holds |
 |---|---|---|---|---|---|---|
