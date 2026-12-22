@@ -84,3 +84,72 @@ question a run on 170 cases would come close to its `max_usd`, or pass it, and b
 So each `max_usd` changes, and nothing else does: `sonnet-5-6` 6.50, `opus-5-5` and
 `opus-5-6` 10.50. The total stays at 50 USD, so fewer than three runs of `opus-5-6` are now
 likely.
+
+# Results, 2026-12-22
+
+Eleven runs on `test`, all at `ef0df5a` with the prompt `9df22d15…`, each 170 of 170 asked
+with no error. They and the trials cost 41.76 USD, and a third run of `opus-5-6` could have
+passed the 50 of this plan, so its two runs are reported and the rule is not applied to it.
+(The runs of R03, the same day, are not part of this plan and cost 2.86 more.) The figures are in
+[`evals/results/2026-12-22_models.md`](../evals/results/2026-12-22_models.md).
+
+| Variant | Runs | Right, of 110 | Refused with no answer, of 60 | Refused with an answer, of 110 | USD per question | Seconds |
+|---|---|---|---|---|---|---|
+| `cache` (Haiku 5.5) | 3 | 103, 103, 103 | 55, 53, 51 | 6, 6, 7 | 0.00123 | 5.56 |
+| `sonnet-5-6` | 3 | 106, 106, 106 | 60, 60, 60 | 4, 3, 3 | 0.01973 | 5.98 |
+| `opus-5-5` | 3 | 107, 107, 107 | 59, 59, 59 | 3, 3, 3 | 0.03399 | 6.58 |
+| `opus-5-6` | 2 | 105, 106 | 60, 60 | 5, 4 | 0.03946 | 7.30 |
+
+**The rule, applied.**
+
+| Pair | What is said |
+|---|---|
+| `sonnet-5-6` and `opus-5-5` | **Level here**, within the margins, at 0.58 of the price per question. Sonnet's mean is one right answer behind and one refusal ahead, each exactly the margin |
+| `sonnet-5-6` and `cache` | **`sonnet-5-6` is better here**, on the three measures, at 16 times the price per question |
+| `opus-5-5` and `cache` | **`opus-5-5` is better here**, on the three measures, at 28 times the price per question |
+| `sonnet-5-6` and `opus-5-6` | Not judged: two runs of `opus-5-6` |
+
+By majority of three runs, `sonnet-5-6` and `opus-5-5` are each right on 167 of the 170, and
+each is right on one case the other misses. That is the ceiling this file warned about: the
+set cannot separate two models this close, and level is not equal.
+
+The default model does not change, as decided above. The prompt did, after these runs: the
+default since R03 has a section on days with no row, the subject of all 21 misses of the three
+`cache` runs on questions with an answer. So the gap measured here is a gap under the earlier
+prompt.
+
+The runs: `cache` 51116624270, 51120446443, 51124270584; `sonnet-5-6` 51116674008,
+51120872327, 51124888332; `opus-5-5` 51116708863, 51121121839, 51125518581; `opus-5-6`
+51128024525, 51129877338. Files: `evals/results/2026-12-22_<variant>_<RUN_ID>.json`; the
+three trial runs are `2026-12-22_<variant>-trial_<RUN_ID>.json`.
+
+# A second measurement: the same question under the new default prompt
+
+Written on 2026-12-22, before any run of it, and after reading the results above.
+
+**The question.** Is Sonnet 5.6 still better than Haiku 5.5 for this agent now that the
+default prompt has the section "Days with no row" (SHA-256 `89acfeae…`, decision 28)?
+
+**The runs.** `cache` and `sonnet-5-6`, three each, on one commit of `main` that has this
+text. The variant files, the golden set, the split and the repetitions are those above;
+`max_usd` is 1.00 for `cache` and 4.25 for `sonnet-5-6`, whose runs cost 3.34 to 3.36. The
+three of `cache` go first, then those of `sonnet-5-6`. `opus-5-5` is not run again.
+
+- Every run dispatched is listed. A run is complete when it asked 170 of 170 with no error;
+  one that is not is reported and not used by the rule. It may be replaced once, if the money
+  allows. Nothing is run again because of its score, and no variant has more than three
+  complete runs.
+- With fewer than three complete runs of either variant, the runs are reported and the rule
+  is not applied.
+- The money is what the owner set aside for 2026-12-22, 57 USD, of which 44.61 went on the
+  runs above and those of R03, and about 0.50 at most on the checks of pull requests. A run
+  is dispatched only if all that, plus the `max_usd` of every unfinished run, stays under 57,
+  and only on 2026-12-22 (Madrid time).
+
+**The rule.** The one above, for the pair `sonnet-5-6` and `cache`, asked in both directions.
+The default model does not change on it either.
+
+**What is known already.** Three runs of the uncached default with Haiku under this prompt
+(R03) got 110, 106 and 110 of 110 right and refused 55, 54 and 55 of 60. They are not used by
+the rule, and they suggest that there is little left to gain on right answers and more on
+refusals. This compares the models under one prompt; it does not compare the two prompts.

@@ -239,7 +239,7 @@ footer p{margin:0}
 <section class="block" aria-labelledby="h-nums">
   <span class="eyebrow">In numbers</span>
   <h2 id="h-nums">What was built, and how it scored</h2>
-  <p class="sub">Every figure comes from a file in the repository. The evaluation figures are for one model, Claude Haiku.</p>
+  <p class="sub">Every figure comes from a file in the repository. The evaluation figures are for Claude Haiku, except the one marked Sonnet.</p>
   <ul class="nums">
     <li class="num card"><b>1,240,618</b><span>swaps loaded and checked: 4 pools, 48 days (2026-08-09 to 2026-09-25)</span></li>
     <li class="num card"><b>0</b><span>differences between the pipeline and a recomputation from the raw data, on all 188 pool-days</span></li>
@@ -310,7 +310,7 @@ footer p{margin:0}
   <h2 id="h-limits">What is not done yet</h2>
   <ul class="limits card">
     <li>No person has labelled anything yet: the judge and the documentation search are scored against labels written by a model.</li>
-    <li>Every figure is for one model, Claude Haiku. One run of a larger model on the design questions is not a comparison, and no other provider has completed a run.</li>
+    <li>Every figure on this page is for Claude Haiku, except the one marked Sonnet. Larger models have been compared once, under the earlier prompt (<a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/EVAL_MODELS.md">docs/EVAL_MODELS.md</a>). No other provider has completed a run.</li>
     <li>The agent has only run on a committed copy of the data, never on the live database. Refusals are its weak spot: a few questions the data cannot answer still get a number.</li>
     <li>The read-only database user is in force in CI and in the demo, but opt-in on the real server and not turned on there.</li>
     <li>The Airflow DAG is opt-in and has not added a day: the data still ends on 2026-09-25.</li>
@@ -419,7 +419,7 @@ footer p{margin:0}
   <dl class="stack">
     <div class="row"><dt>Languages</dt><dd><span class="chip">Python 3.12</span><span class="chip">SQL</span><span class="chip">Jinja (dbt)</span></dd></div>
     <div class="row"><dt>Data</dt><dd><span class="chip">ClickHouse 26.3</span><span class="chip">dbt</span><span class="chip">Apache Airflow 3</span><span class="chip">PostgreSQL (Airflow metadata)</span></dd></div>
-    <div class="row"><dt>AI</dt><dd><span class="chip">Anthropic API</span><span class="chip">Claude Haiku, one Sonnet run</span><span class="chip">Tool use</span><span class="chip">Prompt caching (measured, not adopted)</span><span class="chip">LLM-as-judge</span><span class="chip">BM25 retrieval</span></dd></div>
+    <div class="row"><dt>AI</dt><dd><span class="chip">Anthropic API</span><span class="chip">Claude Haiku; Sonnet and Opus compared</span><span class="chip">Tool use</span><span class="chip">Prompt caching (measured, not adopted)</span><span class="chip">LLM-as-judge</span><span class="chip">BM25 retrieval</span></dd></div>
     <div class="row"><dt>Infra and CI</dt><dd><span class="chip">Docker Compose</span><span class="chip">GitHub Actions</span><span class="chip">GitHub Pages</span><span class="chip">Linux</span></dd></div>
     <div class="row"><dt>Tooling</dt><dd><span class="chip">uv</span><span class="chip">pytest</span><span class="chip">ruff</span><span class="chip">Claude Code</span></dd></div>
     <div class="row"><dt>Data sources</dt><dd><span class="chip">Ethereum JSON-RPC</span><span class="chip">GeckoTerminal API</span><span class="chip">Nansen API</span></dd></div>
