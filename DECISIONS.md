@@ -890,7 +890,8 @@ Written by the agent at the owner's request on 2026-10-13. The owner asked for t
 be written for him, for this phase only; the decision is his.
 
 - Date: 2026-10-13
-- Status: Accepted
+- Status: Accepted; since 2026-12-22 the approval need not be the owner's own
+  ([decision 30](#30-what-the-owner-delegates-and-what-stays-his))
 
 **Context.** An evaluation was started by hand, on `main`, after the owner's approval. A
 change to the agent could be merged without anyone asking the agent a question. The
@@ -1279,6 +1280,42 @@ baseline alone lets it be written down before the variant exists.
 **Revisit when.** A pre-registration has more than three runs a side, so the spread can be
 estimated better; or a guard on means passes a change that the case-by-case comparison shows
 breaking a family of cases.
+
+## 30. What the owner delegates, and what stays his
+
+Written by the agent at the owner's request on 2026-12-22. The owner asked for this entry to
+be written for him; the decision is his.
+
+- Date: 2026-12-22
+- Status: Accepted. It replaces two parts of entry 24: the owner's own approval of each paid
+  check, and the rule that no session approves the run of its own pull request.
+
+**Context.** Every pull request, every paid run and every open question waited for the
+owner, and the work stood still for weeks at a time. He wants it to go on without him.
+
+**Decision.**
+
+- **Merging.** A pull request can be merged without the owner when a review independent of
+  its author has read the exact change and the checks are green, the paid regression check
+  included when it starts. One that touches a file of the list below waits for him.
+- **Paid runs.** They can be started and approved without him, for a reviewed change or a
+  rule already written down, up to **40 USD a calendar month** in all. Over that, he is
+  asked. The runs of 2026-12-22 had a budget of their own.
+- **Technical decisions.** A task tagged `needs-decision` or `proposed` can be decided
+  without him, on evidence in the repository. The reason is written in the task, or here
+  when it changes how the project works, and says that it was delegated.
+- **What stays his:** `GOAL.md`, `AGENTS.md`, the workflows, table schemas, new
+  dependencies, `pools.yml`, keys, the real server, and any label that must be a person's.
+
+**Why.** What protected `main` in practice was the review and the tests, not the click. The
+click cost weeks, and it was given without reading more than the review had.
+
+**Tradeoff.** No person looks at a change before it is public, unless it touches the list.
+A mistake that the review and the tests both miss reaches `main`. And the limits are rules:
+the credential that merges could also change them.
+
+**Revisit when.** A change merged this way has to be reverted, or a month's budget runs out
+before the month does.
 
 ## Agent corrections
 
