@@ -736,3 +736,20 @@ is back, unchanged, on a pull request of its own, with the prompt change; "this 
 request" above is that one, and the six hashes of the table were computed again on it and
 are the same. On 2026-12-22 the owner asked for the three runs to be dispatched and approved
 on his behalf. Nothing else changes.
+
+## Note added on 2026-12-22, before the replacement runs: one run had an error
+
+The three runs of 2026-12-22 (51115571389, 51115607844, 51115641053) each asked 240 of 240.
+The first ended one question, `v2-h-ambiguous-003`, in an error of the model API (HTTP 520);
+the other two had none. The entry above says the rule is not applied to an incomplete set,
+so it has not been applied. The owner has given his word: the three are replaced by three
+new runs with the same inputs, dispatched together on this branch at the commit that adds
+this note. Each must ask 240 of 240 with no error; if one does not, nothing is applied and
+nothing is run again without the owner's word.
+
+What had been seen when this was decided: the total of correct answers of each run over all
+240 questions (224, 227 and 229). The three measures of the rule had not been computed.
+
+Nothing else changes: the default and its hashes, the reference runs, the measures, their
+margins and thresholds, and the rule. The files of the incomplete set go to `evals/results/`
+too and decide nothing; the report lists all six run ids.
