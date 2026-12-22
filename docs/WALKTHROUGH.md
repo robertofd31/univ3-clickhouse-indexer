@@ -3,7 +3,7 @@
 For someone reviewing this repository with little time. What to open, in what order, and the
 question each piece answers. Times are for reading, not running.
 
-**Even shorter:** the [dashboard](https://orwee.github.io/univ3-clickhouse-indexer/) has the
+**Even shorter:** the [dashboard](https://robertofd31.github.io/univ3-clickhouse-indexer/) has the
 whole result on one page, with a link from each chart to the document or query behind it,
 and the [project overview](overview.html) says what the project is without any code
 (section 10).
@@ -121,7 +121,7 @@ comment on an issue. Why Airflow, and why this version, is
 ## 10. The project overview (1 minute)
 
 [docs/overview.html](overview.html), served at
-<https://orwee.github.io/univ3-clickhouse-indexer/overview.html>. *Question answered: what is
+<https://robertofd31.github.io/univ3-clickhouse-indexer/overview.html>. *Question answered: what is
 this project, for someone who does not read code?* How the data flows in six steps, what was
 built and how it scored, what did not work and what is not done yet, on one page. Every
 figure on it is checked against the file it comes from by

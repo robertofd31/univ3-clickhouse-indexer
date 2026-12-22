@@ -32,7 +32,7 @@ from univ3_indexer.pools import load_pools
 
 REPO = config.REPO_ROOT
 DOCS = REPO / "docs"
-GH = "https://github.com/orwee/univ3-clickhouse-indexer/blob/main/"
+GH = "https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/"
 AUTHOR_SITE = "https://robertofajardoduro.com"
 
 
@@ -1337,7 +1337,7 @@ def header(figs: list[tuple[str, str]], docs: dict, stamp: str) -> str:
         for v, k in figs
     )
     buttons = [
-        ("btn-p", "https://github.com/orwee/univ3-clickhouse-indexer", "Repository"),
+        ("btn-p", "https://github.com/robertofd31/univ3-clickhouse-indexer", "Repository"),
         ("btn-s", "overview.html", "Project overview"),
         ("btn-s", f"{GH}docs/WALKTHROUGH.md", "Ten-minute walkthrough"),
         ("btn-s", f"{GH}DECISIONS.md", "DECISIONS.md"),
@@ -2404,8 +2404,8 @@ def build(data: dict, docs: dict, csv_rows: list[dict], hourly: list[dict], now)
         "and in what order.</li>"
         f'<li><a href="{GH}DECISIONS.md">DECISIONS.md</a> — every decision, what it cost and '
         "what was retracted.</li>"
-        '<li><a href="https://github.com/orwee/univ3-clickhouse-indexer">The repository</a> — '
-        "<code>make demo</code> runs the pipeline end to end on 242 committed swaps, with "
+        '<li><a href="https://github.com/robertofd31/univ3-clickhouse-indexer">The repository</a>'
+        " — <code>make demo</code> runs the pipeline end to end on 242 committed swaps, with "
         "Docker and no API key.</li>"
         "</ol></div>"
     )

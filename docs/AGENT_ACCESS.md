@@ -156,7 +156,7 @@ result, recorded here as reported:
   lines of step 7 `ok`.
 
 **2026-10-11, GitHub's runner, the `tests` workflow.** A result of the workflow run, not of
-a session on this server: [run 38128501429](https://github.com/orwee/univ3-clickhouse-indexer/actions/runs/38128501429), on
+a session on this server: [run 38128501429](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/38128501429), on
 commit `3f29c76` of pull request #54. Two of its jobs are about the reader.
 
 - **`make demo` under Docker passed.** The compose mount, the image's entrypoint and the

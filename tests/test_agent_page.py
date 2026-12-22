@@ -30,8 +30,8 @@ import build_agent_page  # noqa: E402
 
 PAGE = REPO_ROOT / "docs" / "agent.html"
 OVERVIEW = REPO_ROOT / "docs" / "overview.html"
-REPO = "https://github.com/orwee/univ3-clickhouse-indexer"
-PAGES = "https://orwee.github.io/univ3-clickhouse-indexer/"
+REPO = "https://github.com/robertofd31/univ3-clickhouse-indexer"
+PAGES = "https://robertofd31.github.io/univ3-clickhouse-indexer/"
 RESULTS_PATH = "evals/results/" + build_agent_page.RESULTS.name
 
 FAKE_ADDRESS = "0x" + "ab" * 20

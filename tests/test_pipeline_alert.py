@@ -48,7 +48,7 @@ def test_it_posts_one_comment_on_the_issue_the_environment_names():
     assert pipeline_alert.on_failure(context(), environ=ENV, post=post) is True
     [(url, headers, body, timeout)] = post.calls
     assert url == (
-        "https://api.github.com/repos/orwee/univ3-clickhouse-indexer/issues/101/comments"
+        "https://api.github.com/repos/robertofd31/univ3-clickhouse-indexer/issues/101/comments"
     )
     assert headers["Authorization"] == f"Bearer {FAKE_TOKEN}"
     assert timeout == pipeline_alert.TIMEOUT_SECONDS

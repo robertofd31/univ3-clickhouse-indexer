@@ -14,12 +14,12 @@ from tests.test_dashboard import parse
 from univ3_indexer.config import REPO_ROOT
 
 PAGE = REPO_ROOT / "docs" / "overview.html"
-REPO = "https://github.com/orwee/univ3-clickhouse-indexer"
+REPO = "https://github.com/robertofd31/univ3-clickhouse-indexer"
 
 # Where the page may point: the repository, its Pages site, and the author's own pages.
 ALLOWED_HOSTS = (
     REPO,
-    "https://orwee.github.io/univ3-clickhouse-indexer",
+    "https://robertofd31.github.io/univ3-clickhouse-indexer",
     "https://robertofajardoduro.com",
     "https://www.linkedin.com/in/roberto-fajardo-duro",
 )
