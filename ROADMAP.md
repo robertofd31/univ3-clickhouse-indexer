@@ -12,9 +12,9 @@ the rules for working on them are in [AGENTS.md](AGENTS.md).
 **Tags.**
 
 - `ready`: it can be taken.
-- `needs-decision`: the owner decides first.
+- `needs-decision`: a decision comes first: the owner's, or one he delegated (decision 30).
 - `needs-run`: it needs paid model runs; it is prepared up to a pre-registration and a pull
-  request, and the owner starts the runs.
+  request, and the runs start within the budget of decision 30.
 - `proposed`: suggested, not yet accepted by the owner.
 - `done`: finished, marked in the pull request that did it, so the mark reaches `main` with
   the merge.
@@ -394,8 +394,10 @@ bottom.
 
 ## R20. The daily marts as partitioned Parquet
 
-- Tags: `proposed`
+- Tags: `ready`
 - Status: todo
+- Note: decided on 2026-12-22, by delegation (decision 30): it goes ahead. It adds no
+  dependency and changes no schema, and an open format is what other engines read.
 - Pillar: C
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
 - **Why.** The marts can only be read through ClickHouse. A lakehouse-style export in an
@@ -506,8 +508,17 @@ bottom.
 
 ## R25. An answer is "grounded" when its value comes from a query that reads no table
 
-- Tags: `needs-decision`
+- Tags: `ready`
 - Status: todo
+- Note: decided on 2026-12-22, by delegation (decision 30): the behaviour stays and the
+  wording changes. In the results files of October under `evals/results/`, 7 answers rest on
+  a last query with no `FROM`, a calculation on figures read before, and the 7 are right.
+  Refusing such a query would turn right answers wrong, to stop a question written to fool
+  the agent.
+- **Done when.** `docs/AGENT.md` says what "grounded" guarantees (the value is a cell of the
+  last result) and what it does not (that the query read a table), with the case of
+  `evals/adversarial_cases.yml` as the example and the count above; and a test counts those
+  answers again from the results files. The agent does not change.
 - Pillar: D
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/121, the case of R21 that nothing stops
 - **Why.** The check of an answer asks that the value be a cell of a result of the last turn

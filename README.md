@@ -76,7 +76,7 @@ measure them). Every change is pre-registered before it runs
   [decision 28](DECISIONS.md#28-a-pool-day-with-no-row-is-zero-by-default-and-the-dates-come-from-the-data)).
 
 **The regression check.** A pull request that touches the agent or the evaluation asks it 30
-fixed questions once, after the owner's approval, and fails on any error, any question not
+fixed questions once, after an approval, and fails on any error, any question not
 asked, more than 3 wrong, or a cost half as much again as the baseline's
 ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)).
 
@@ -339,7 +339,7 @@ ClickHouse.
   that were true ([the report](evals/calibration/2026-10-13_agree_model-labels.md)). No verdict of the judge
   is used in any figure.
 - **The regression check on pull requests is new and coarse.** A pull request that touches
-  the agent or the evaluation asks it 30 fixed questions once, after the owner's approval
+  the agent or the evaluation asks it 30 fixed questions once, after an approval
   ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)). It fails on an
   agent that broke, not on one that got slightly worse: identical runs already differ by a
   couple of those questions, and the limit is set from that.
@@ -532,7 +532,7 @@ is reported as it came out. What is not explained is labelled UNEXPLAINED.
 
 **Systems.** The rules for agents are in [AGENTS.md](AGENTS.md), which ends with a table
 saying, rule by rule, whether a barrier backs it. Three things are worth saying plainly, as
-they stand on 2026-10-11:
+they stand on 2026-12-22 (the first is about the sessions of October):
 
 - **Which user.** The sessions that built the agent and its evaluation ran as root on the
   owner's server, and ran the tests, the linter and git as a separate system user. That user
@@ -540,19 +540,23 @@ they stand on 2026-10-11:
   both. So for those sessions "no Docker" and "no secrets file" were rules that were
   followed, not barriers.
 - **What the credential can do.** Pushes and pull requests go through the GitHub login of
-  `orwee`, the account that owns the repository. A ruleset on `main` requires a pull request
-  and refuses a force-push, for everyone. It asks for no approving review, so this credential
-  could merge its own pull request. The `agent-eval` environment asks for an approval before
-  a job gets the model key, and its one reviewer is that same account, so this credential
-  could approve its own run. The rule is that it does neither, and nothing but the rule stops
-  it. GitHub's record cannot tell an agent session from the owner.
+  `robertofd31`, the account that owns the repository since 2026-12-22 (before, `orwee`). A
+  ruleset on `main` requires a pull request and four green checks and refuses a force-push,
+  for everyone. It asks for no approving review, so this credential
+  could merge its own pull request: the owner lets reviewed changes merge without him, and
+  [decision 30](DECISIONS.md#30-what-the-owner-delegates-and-what-stays-his) says which ones,
+  and what stays his. The environments that hold the model key ask for an approval, and
+  this credential could approve its own run too, within the budget of that decision. As
+  the owner's account it could also change any of these settings; the rule is that it does
+  not, and nothing but the rule stops it. GitHub's record cannot tell automation from the
+  owner.
 - **Where the model key lives.** Not on the server. It is a secret of the `agent-eval`
   environment on GitHub, given to one step of each workflow that needs it, on `main` only,
   after an approval. No model is called from the server.
 
 **Numbers of the process.** 60 pull requests merged on 2026-10-11, counted with
-`gh pr list --state merged`; the rule for agents is never to merge, and the owner merges from
-the web. 975 Python tests, 13 of which need the read-only user and so run only in CI, and
+`gh pr list --state merged`; until 2026-12-22 the rule for agents was never to merge, and
+the owner merged from the web. 975 Python tests, 13 of which need the read-only user and so run only in CI, and
 29 dbt tests, each of the latter demonstrated capable of failing. 33,256 provider calls for the whole backfill (10 blocks per call is the free tier's
 limit). 10 Nansen credits spent of 100, with a hard budget check before every call and no
 retries.
