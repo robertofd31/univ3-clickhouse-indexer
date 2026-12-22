@@ -65,7 +65,7 @@ DEFAULT_VARIANT = "baseline"
 VARIANTS = REPO / "evals" / "variants"
 WAREHOUSE = REPO / "evals" / "warehouse.yml"
 
-GH = "https://github.com/orwee/univ3-clickhouse-indexer"
+GH = "https://github.com/robertofd31/univ3-clickhouse-indexer"
 BLOB = f"{GH}/blob/main/"
 
 # The three groups, in the order the page prints them: key, heading, tag text, tag colour.
@@ -559,7 +559,7 @@ def footer(name: str) -> str:
         f"<code>evals/results/{esc(name)}</code>, and checked against that file by "
         f'<a href="{BLOB}{test}">{test}</a>. No model was called to build it.</p>\n'
         "<p>Independent project. Not affiliated with any company mentioned.</p>\n"
-        f'<p><a href="{GH}">github.com/orwee/univ3-clickhouse-indexer</a></p>\n'
+        f'<p><a href="{GH}">github.com/robertofd31/univ3-clickhouse-indexer</a></p>\n'
         "</footer>\n"
     )
 

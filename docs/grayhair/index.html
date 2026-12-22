@@ -1117,7 +1117,7 @@ html[lang="es"] .hero-title {
         <p class="hero-role">Data Engineer &amp; Analyst</p>
         <p class="lead">On-chain swaps loaded into ClickHouse, modeled with dbt, orchestrated with Airflow and reconciled against an independent source.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/orwee/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" href="https://github.com/robertofd31/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">
             <svg class="i" aria-hidden="true"><use href="#b-github" /></svg>
             GitHub repo
           </a>
@@ -1140,7 +1140,7 @@ html[lang="es"] .hero-title {
           <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-code" /></svg>
           Public project: univ3-clickhouse-indexer
         </h2>
-        <p class="sec-sub">Every block below links to the file its figures come from. <a href="https://github.com/orwee/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">Open the repo</a></p>
+        <p class="sec-sub">Every block below links to the file its figures come from. <a href="https://github.com/robertofd31/univ3-clickhouse-indexer" target="_blank" rel="noopener noreferrer">Open the repo</a></p>
       </div>
 
       <ol class="flow" aria-label="Indexer pipeline, from the Ethereum node to reconciliation">
@@ -1194,7 +1194,7 @@ html[lang="es"] .hero-title {
         </div>
       </div>
 
-      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#what-is-here" target="_blank" rel="noopener noreferrer">README.md</a></p>
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/README.md#what-is-here" target="_blank" rel="noopener noreferrer">README.md</a></p>
       <div class="card carry block">
         <h3 class="carry-title">What carries over to a feed migration</h3>
         <ul class="carry-grid">
@@ -1279,7 +1279,7 @@ html[lang="es"] .hero-title {
           </figure>
         </div>
         <p class="note">No error, no warning. So the load deduplicates and verifies itself.</p>
-        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#10-engine-mergetree-with-deduplication-left-to-the-load" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/DECISIONS.md#10-engine-mergetree-with-deduplication-left-to-the-load" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
       </div>
 
       <div class="card card-pad block">
@@ -1301,7 +1301,7 @@ html[lang="es"] .hero-title {
           </div>
         </figure>
         <p class="note">With twice the data, the chosen key still reads 32,768 rows.</p>
-        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#11-order-by-pool_address-block_timestamp-block_number-log_index-primary-key-on-the-first-two" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/DECISIONS.md#11-order-by-pool_address-block_timestamp-block_number-log_index-primary-key-on-the-first-two" target="_blank" rel="noopener noreferrer">DECISIONS.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/SCHEMA_EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">docs/SCHEMA_EXPERIMENTS.md</a></p>
       </div>
 
       <div class="card card-pad block">
@@ -1321,14 +1321,14 @@ html[lang="es"] .hero-title {
           <li><div class="task"><b>record_run</b><small>status and history</small></div></li>
         </ol>
         <p class="note">Airflow DAG, 7 tasks, retries and a failure alert, unit tested.</p>
-        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/dags/univ3_daily.py" target="_blank" rel="noopener noreferrer">airflow/dags/univ3_daily.py</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/airflow/README.md" target="_blank" rel="noopener noreferrer">airflow/README.md</a></p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/airflow/dags/univ3_daily.py" target="_blank" rel="noopener noreferrer">airflow/dags/univ3_daily.py</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/airflow/README.md" target="_blank" rel="noopener noreferrer">airflow/README.md</a></p>
       </div>
 
       <div class="card ai-card block wide">
         <span class="k">29 dbt tests</span>
         <h3>Each one shown able to fail</h3>
         <p>Shown by breaking the data on purpose.</p>
-        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#how-this-was-built" target="_blank" rel="noopener noreferrer">README.md</a></p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/README.md#how-this-was-built" target="_blank" rel="noopener noreferrer">README.md</a></p>
       </div>
     </section>
 
@@ -1343,7 +1343,7 @@ html[lang="es"] .hero-title {
           <svg class="title-icon" width="28" height="28" aria-hidden="true"><use href="#s-bot" /></svg>
           An LLM agent on the same data, measured
         </h2>
-        <p class="sec-sub">It answers questions by writing SQL. Every change is judged by a rule written before the run. <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">Read the evaluation</a></p>
+        <p class="sec-sub">It answers questions by writing SQL. Every change is judged by a rule written before the run. <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">Read the evaluation</a></p>
       </div>
 
       <ol class="flow" aria-label="How the agent answers a question">
@@ -1397,7 +1397,7 @@ html[lang="es"] .hero-title {
         </div>
       </div>
 
-      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_vs_zero-day.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_vs_zero-day.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/AGENT.md" target="_blank" rel="noopener noreferrer">docs/AGENT.md</a></p>
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_vs_zero-day.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_vs_zero-day.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/AGENT.md" target="_blank" rel="noopener noreferrer">docs/AGENT.md</a></p>
       <div class="card card-pad block">
         <div class="chart-head">
           <div>
@@ -1432,7 +1432,7 @@ html[lang="es"] .hero-title {
           </figure>
         </div>
         <p class="note">Hallucination: a value where a refusal was due, or one not found in any result. Set v1 was too easy (98.9% right), so v2 adds 240 harder cases.</p>
-        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_golden_v2_spread.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_golden_v2_spread.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">docs/EVALS.md</a></p>
+        <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/evals/results/2026-10-20_baseline_golden_v2_spread.md" target="_blank" rel="noopener noreferrer">evals/results/2026-10-20_baseline_golden_v2_spread.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/EVALS.md" target="_blank" rel="noopener noreferrer">docs/EVALS.md</a></p>
       </div>
 
       <h3 class="block-title">Changes I tested, and why I kept or rejected them</h3>
@@ -1460,13 +1460,13 @@ html[lang="es"] .hero-title {
       </div>
 
 
-      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/docs/EVAL_PREREGISTRATION.md" target="_blank" rel="noopener noreferrer">docs/EVAL_PREREGISTRATION.md</a> · <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a></p>
+      <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/EVAL_PREREGISTRATION.md" target="_blank" rel="noopener noreferrer">docs/EVAL_PREREGISTRATION.md</a> · <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/README.md#the-agent-and-its-evaluation" target="_blank" rel="noopener noreferrer">README.md</a></p>
       <div class="block">
         <div class="card ai-card">
           <span class="k">How I catch AI mistakes</span>
           <h3>13 agent mistakes, logged where they were fixed</h3>
           <p>For example, a pull request claimed 247 tests; the suite had 238.</p>
-          <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/orwee/univ3-clickhouse-indexer/blob/main/DECISIONS.md#agent-corrections" target="_blank" rel="noopener noreferrer">DECISIONS.md</a></p>
+          <p class="src"><svg class="i" aria-hidden="true"><use href="#s-file" /></svg>Source: <a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/DECISIONS.md#agent-corrections" target="_blank" rel="noopener noreferrer">DECISIONS.md</a></p>
         </div>
       </div>
     </section>

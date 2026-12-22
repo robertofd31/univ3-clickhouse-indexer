@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 
-REPOSITORY = "orwee/univ3-clickhouse-indexer"
+REPOSITORY = "robertofd31/univ3-clickhouse-indexer"
 API = "https://api.github.com"
 TOKEN_VARIABLE = "GITHUB_ALERT_TOKEN"  # noqa: S105 - the name of a variable, not a value
 ISSUE_VARIABLE = "GITHUB_ALERT_ISSUE"

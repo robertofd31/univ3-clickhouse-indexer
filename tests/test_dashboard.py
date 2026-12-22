@@ -33,8 +33,8 @@ VOID = {
 # party. None of the three is ever *fetched*: what a self-contained page must not do is load a
 # resource at view time, and test_nothing_is_fetched_at_view_time is what holds that line.
 ALLOWED_HOSTS = (
-    "https://github.com/orwee/univ3-clickhouse-indexer",
-    "https://orwee.github.io/univ3-clickhouse-indexer",
+    "https://github.com/robertofd31/univ3-clickhouse-indexer",
+    "https://robertofd31.github.io/univ3-clickhouse-indexer",
     "https://robertofajardoduro.com",
 )
 
@@ -168,7 +168,7 @@ def test_every_link_points_at_github_and_nothing_else(page):
 def test_every_repository_link_points_at_a_file_that_is_really_there(page):
     """A link into `reports/` used to 404 for every reader: the directory is git-ignored, so
     the file exists only on the machine that generated the page."""
-    blob = "https://github.com/orwee/univ3-clickhouse-indexer/blob/main/"
+    blob = "https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/"
     targets = {
         u[len(blob) :].split("#")[0]
         for u in re.findall(r'href="([^"]+)"', page)
@@ -288,7 +288,7 @@ def test_the_summary_and_the_closing_block_say_what_they_promise(page):
     start = re.search(r'<div class="start">.*?</ol></div>', page, re.S)
     assert start, "the closing block is missing"
     assert page.index(start.group(0)) > page.index('<section id="s1">'), "closing block too early"
-    for link in ("docs/WALKTHROUGH.md", "DECISIONS.md", "orwee/univ3-clickhouse-indexer"):
+    for link in ("docs/WALKTHROUGH.md", "DECISIONS.md", "robertofd31/univ3-clickhouse-indexer"):
         assert link in start.group(0), f"the closing block does not point at {link}"
     assert (
         "Independent project. Smart-money data: Powered by Nansen API. "
@@ -419,7 +419,7 @@ def test_whats_new_is_dated_and_every_line_links_to_what_it_summarises(page):
     assert 3 <= len(items) <= 5, f"{len(items)} lines; the block is meant to hold three to five"
     for item in items:
         assert re.search(r"<b>\d{4}-\d{2}-\d{2}</b>", item), f"an undated line: {item[:60]}"
-        assert re.search(r'<a href="https://github.com/orwee/', item), (
+        assert re.search(r'<a href="https://github.com/robertofd31/', item), (
             f"a line with no link: {item[:60]}"
         )
     assert page.index(new.group(0)) < page.index('<section id="s1">')

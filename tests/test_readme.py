@@ -465,7 +465,7 @@ def test_how_it_was_built_says_which_user_what_the_credential_can_do_and_where_t
     assert "could approve its own run" in body and "Not on the server." in body
 
 
-PAGES = "https://orwee.github.io/univ3-clickhouse-indexer/"
+PAGES = "https://robertofd31.github.io/univ3-clickhouse-indexer/"
 
 
 def test_every_link_to_the_pages_site_is_a_file_under_docs():
