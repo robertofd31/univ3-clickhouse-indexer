@@ -88,9 +88,9 @@ likely.
 # Results, 2026-12-22
 
 Eleven runs on `test`, all at `ef0df5a` with the prompt `9df22d15…`, each 170 of 170 asked
-with no error. The money ended before the third run of `opus-5-6` (44.61 USD spent that day
-with the runs of R03, 41.76 of them on this plan), so its two runs are reported and the rule
-is not applied to it. The figures are in
+with no error. They and the trials cost 41.76 USD, and a third run of `opus-5-6` could have
+passed the 50 of this plan, so its two runs are reported and the rule is not applied to it.
+(The runs of R03, the same day, are not part of this plan and cost 2.86 more.) The figures are in
 [`evals/results/2026-12-22_models.md`](../evals/results/2026-12-22_models.md).
 
 | Variant | Runs | Right, of 110 | Refused with no answer, of 60 | Refused with an answer, of 110 | USD per question | Seconds |
@@ -114,8 +114,9 @@ each is right on one case the other misses. That is the ceiling this file warned
 set cannot separate two models this close, and level is not equal.
 
 The default model does not change, as decided above. The prompt did, after these runs: the
-default since R03 fixes the weakness that costs the small model most of its wrong answers,
-so the gap measured here is a gap under the earlier prompt.
+default since R03 has a section on days with no row, the subject of all 21 misses of the three
+`cache` runs on questions with an answer. So the gap measured here is a gap under the earlier
+prompt.
 
 The runs: `cache` 51116624270, 51120446443, 51124270584; `sonnet-5-6` 51116674008,
 51120872327, 51124888332; `opus-5-5` 51116708863, 51121121839, 51125518581; `opus-5-6`
@@ -130,10 +131,20 @@ Written on 2026-12-22, before any run of it, and after reading the results above
 default prompt has the section "Days with no row" (SHA-256 `89acfeae…`, decision 28)?
 
 **The runs.** `cache` and `sonnet-5-6`, three each, on one commit of `main` that has this
-text; variant files, golden set, split, repetitions, and `max_usd` (1.00 and 6.50) as above.
-`opus-5-5` is not run again. At most 60 USD for the whole day, dispatched under the same
-rule: what has been spent plus the `max_usd` of every unfinished run stays under it. If fewer
-than three runs of a variant are complete, they are reported and the rule is not applied.
+text. The variant files, the golden set, the split and the repetitions are those above;
+`max_usd` is 1.00 for `cache` and 4.50 for `sonnet-5-6`, whose runs cost 3.34 to 3.36. The
+three of `cache` go first, then those of `sonnet-5-6`. `opus-5-5` is not run again.
+
+- Every run dispatched is listed. A run is complete when it asked 170 of 170 with no error;
+  one that is not is reported and not used by the rule. It may be replaced once, if the money
+  allows. Nothing is run again because of its score, and no variant has more than three
+  complete runs.
+- With fewer than three complete runs of either variant, the runs are reported and the rule
+  is not applied.
+- The money is what the owner set aside for 2026-12-22, 57 USD, of which 44.61 went on the
+  runs above and those of R03, and about 0.50 at most on the checks of pull requests. A run
+  is dispatched only if all that, plus the `max_usd` of every unfinished run, stays under 57,
+  and only on 2026-12-22 (Madrid time).
 
 **The rule.** The one above, for the pair `sonnet-5-6` and `cache`, asked in both directions.
 The default model does not change on it either.

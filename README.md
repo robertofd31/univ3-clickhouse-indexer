@@ -643,8 +643,9 @@ located to one to three hours, listed at the end of the draft.
   one ClickHouse user can drop anything. A read-only user limited to the five marts is
   defined, and it is what the agent connects as on GitHub's runner. The real server has not
   turned it on.
-- **The agent is measured on a copy, with one model.** 180 cases on a committed copy of the
-  marts, one model, three runs of each variant. The smart-money table is empty in that copy,
+- **The agent is measured on a copy, and almost always with one model.** Two sets of cases on a
+  committed copy of the marts, `claude-haiku-5-5` but for one comparison of models, three runs
+  of each variant. The smart-money table is empty in that copy,
   so nothing about smart money is measured except that the agent refuses. The explanations
   the agent writes are not graded: the judge that would do it is not calibrated.
 - **Weekend scale.** 1,240,618 rows. What [DECISIONS.md](DECISIONS.md) and
@@ -709,7 +710,8 @@ described above, and items 10 to 12 are what those are missing.
     the agent or the cases, within a budget, failing when accuracy drops by more than the
     spread between runs.
 12. **More than one model.** The same cases on a second model and on a second provider. A
-    variant can already name a model; nothing has been compared.
+    variant can already name a model, and larger ones of the same provider have been compared
+    once ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)); a second provider has not.
 
 **What I would do first at production scale:** streaming ingestion, because a daily batch
 cannot answer "what happened in the last five minutes"; reorg handling, because streaming at
