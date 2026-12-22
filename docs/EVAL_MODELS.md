@@ -132,7 +132,7 @@ default prompt has the section "Days with no row" (SHA-256 `89acfeae…`, decisi
 
 **The runs.** `cache` and `sonnet-5-6`, three each, on one commit of `main` that has this
 text. The variant files, the golden set, the split and the repetitions are those above;
-`max_usd` is 1.00 for `cache` and 4.50 for `sonnet-5-6`, whose runs cost 3.34 to 3.36. The
+`max_usd` is 1.00 for `cache` and 4.25 for `sonnet-5-6`, whose runs cost 3.34 to 3.36. The
 three of `cache` go first, then those of `sonnet-5-6`. `opus-5-5` is not run again.
 
 - Every run dispatched is listed. A run is complete when it asked 170 of 170 with no error;
