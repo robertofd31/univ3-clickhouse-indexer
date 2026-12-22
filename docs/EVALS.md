@@ -1029,7 +1029,7 @@ kept even when it is close. The regression check of #90 (`eval-pr` run
 
 A pull request that changes the agent, the evaluation code, the evaluation's files or the
 prompt starts [`eval-pr.yml`](../.github/workflows/eval-pr.yml): 30 fixed cases asked once,
-in the environment `agent-eval-pr`, after the owner's approval
+in the environment `agent-eval-pr`, after an approval
 ([decision 24](../DECISIONS.md#24-a-regression-check-of-the-agent-on-pull-requests)).
 
 ```sh

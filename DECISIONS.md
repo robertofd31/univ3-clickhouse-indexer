@@ -890,7 +890,8 @@ Written by the agent at the owner's request on 2026-10-13. The owner asked for t
 be written for him, for this phase only; the decision is his.
 
 - Date: 2026-10-13
-- Status: Accepted
+- Status: Accepted; since 2026-12-22 the approval need not be the owner's own
+  ([decision 30](#30-what-the-owner-delegates-and-what-stays-his))
 
 **Context.** An evaluation was started by hand, on `main`, after the owner's approval. A
 change to the agent could be merged without anyone asking the agent a question. The

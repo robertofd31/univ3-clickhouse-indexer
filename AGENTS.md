@@ -12,7 +12,9 @@ explains why things are the way they are; do not undo a decision recorded there.
 ## 1. Scope: do the card, only the card
 
 - One card, one branch, one pull request. Never commit to `main`, never push to
-  `main`, never merge a pull request, never force-push.
+  `main`, never force-push. The agent that writes a pull request does not merge it; the
+  owner's automation merges it after an independent review, as
+  [decision 30](DECISIONS.md#30-what-the-owner-delegates-and-what-stays-his) says.
 - Small commits, each one leaving tests and lint green.
 - If the card is ambiguous, or doing it properly needs something these rules
   forbid, **stop and ask** in the pull request or the card. A half-finished
@@ -32,7 +34,7 @@ text in the pull request description and let the owner write it. One exception:
 when the owner asks, in so many words in the card or the pull request, for an
 entry he has decided to be written for him, write it in your pull request, with
 the first line `Written by the agent at the owner's request on YYYY-MM-DD`. It
-reaches `main` only when he merges it. A second exception, since 2026-12-22: the technical
+reaches `main` only when he merges it, or as decision 30 says. A second exception, since 2026-12-22: the technical
 decisions the owner delegated in [decision 30](DECISIONS.md#30-what-the-owner-delegates-and-what-stays-his),
 which says which ones and how they are written.
 
