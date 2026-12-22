@@ -90,8 +90,12 @@ PRICES: dict[str, Price] = {
     ),
     # id: MODELS_URL, read 2026-10-10. prices: PRICING_URL, read 2026-10-10.
     "claude-opus-5-5": _price("4", "5", "8", "0.20", "20", read_on="2026-10-10"),
+    # id: MODELS_URL, read 2026-12-22. prices: PRICING_URL, read 2026-12-22.
+    "claude-opus-5-6": _price("4", "5", "8", "0.20", "20", read_on="2026-12-22"),
     # id: MODELS_URL, read 2026-10-10. prices: PRICING_URL, read 2026-10-10.
     "claude-sonnet-5-5": _price("2", "2.50", "4", "0.10", "10", read_on="2026-10-10"),
+    # id: MODELS_URL, read 2026-12-22. prices: PRICING_URL, read 2026-12-22.
+    "claude-sonnet-5-6": _price("2", "2.50", "4", "0.10", "10", read_on="2026-12-22"),
 }  # fmt: skip
 # The owner's choice: the small model is the agent.
 DEFAULT_MODEL = "claude-haiku-5-5"

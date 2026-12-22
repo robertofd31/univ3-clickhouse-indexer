@@ -1,0 +1,9 @@
+# The variant `cache` on another model: the same text, the same cached prefix. The ceiling
+# per question is raised with the model, as in `sonnet.yml`: the budget is checked against
+# the worst case of each call, which with a cached prefix is priced as a cache write.
+#
+# What is measured, and what may be said, was written down before any run of it:
+# docs/EVAL_MODELS.md.
+model: claude-opus-5-5
+prompt_cache: true
+max_usd_per_question: 1.30

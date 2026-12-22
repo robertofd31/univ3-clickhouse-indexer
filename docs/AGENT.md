@@ -249,7 +249,9 @@ each) and the sixth the answer, on the default 0.25 USD.
 |---|---|---|
 | `claude-haiku-5-5` | 6 of 6 | about $0.01 |
 | `claude-opus-5-5` | 2 of 6 | about $0.05 |
+| `claude-opus-5-6` | 2 of 6 | about $0.05 |
 | `claude-sonnet-5-5` | 3 of 6 | about $0.06 |
+| `claude-sonnet-5-6` | 3 of 6 | about $0.06 |
 
 How to read it:
 
@@ -261,7 +263,7 @@ How to read it:
 - A separate review session, with its own script and as the read-only user, got 2 of 6 for
   `claude-opus-5-5` and 4 of 6 for `claude-sonnet-5-5`, with 0.02 and 0.08 USD spent. Its
   results were smaller than the ones here; the conclusion is the same.
-- With the default model the bound is not what stops a question. With the other two,
+- With the default model the bound is not what stops a question. With the others,
   raise `--max-usd` or expect `error` with the reason `budget:` on questions that read
   large results.
 
