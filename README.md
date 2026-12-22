@@ -98,8 +98,9 @@ of 29 held-out questions
   search are scored against labels a model wrote, which nobody has checked.
 - The read-only user is not in force on the real server, and Airflow has not added a day.
 - Refusals are the weak spot: a few questions the data cannot answer still get a number.
-- The figures are of one model, `claude-haiku-5-5`; one run of a larger model on the design
-  questions is not a comparison, and no other provider has completed a run.
+- The figures are of `claude-haiku-5-5`, except in one comparison of models, made under the
+  prompt that was the default until 2026-12-22 ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)). No
+  other provider has completed a run.
 - The difference with the external source can be located but not settled: it publishes no
   methodology.
 
@@ -352,8 +353,14 @@ ClickHouse.
   ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)). It fails on an
   agent that broke, not on one that got slightly worse: identical runs already differ by a
   couple of those questions, and the limit is set from that.
-- **No other model or provider has been compared.** Every figure is `claude-haiku-5-5`, except
-  one run of `claude-sonnet-5-5` on the `dev` questions, which is one run and not a comparison.
+- **Larger models have been compared once, under the earlier default prompt.** By a rule written
+  first, three runs each on the held-out questions of v2, `claude-sonnet-5-6` and
+  `claude-opus-5-5` are level here and both better than `claude-haiku-5-5`, at 0.01973, 0.03399
+  and 0.00123 USD a question. Level is not equal: the set has few questions they miss. The
+  default stays `claude-haiku-5-5`, and every other figure is its own, except one run of
+  `claude-sonnet-5-5` on the `dev` questions
+  ([`evals/results/2026-12-22_models.md`](evals/results/2026-12-22_models.md),
+  [docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)).
   A second provider was tried for that same model and its one run did not complete.
 
 **Questions about the documentation.** A variant can give the agent `search_docs`, a BM25 search over this README, DECISIONS and `docs/`, and over the dbt column descriptions only when it asks for the source `dbt`; on 44 model-labelled questions the right section is in the first five results for 27 of 29 `test` cases, and the 12 model-labelled questions answered only by the dbt descriptions find their chunk first ([`evals/results/2026-10-20_retrieval_sources.md`](evals/results/2026-10-20_retrieval_sources.md), [docs/EVALS.md](docs/EVALS.md#retrieval-over-the-documentation), [decision 27](DECISIONS.md#27-questions-about-what-the-data-means-are-answered-from-the-documentation-by-search-and-with-citations)). The dbt descriptions were first added to the same index and cost the old questions ([`evals/results/2026-10-20_retrieval_dbt.md`](evals/results/2026-10-20_retrieval_dbt.md)), so they have one of their own. In one run of the agent with the search, made before the dbt source existed, 19 of 29 `test` answers had every key fact and 24 of 27 were judged supported by what they cite. The labels were written by a model and the judge is not calibrated against a person.
