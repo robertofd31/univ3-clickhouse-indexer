@@ -38,14 +38,18 @@ QUERIES = [
 CALLS_THAT_FIT = {
     "claude-haiku-5-5": 6,
     "claude-opus-5-5": 2,
+    "claude-opus-5-6": 2,
     "claude-sonnet-5-5": 3,
+    "claude-sonnet-5-6": 3,
 }
 # What those calls cost under the assumption above, to the cent, for the documentation.
 # To the cent on purpose: the exact figure moves with every byte of the system prompt.
 SPENT = {
     "claude-haiku-5-5": "0.01",
     "claude-opus-5-5": "0.05",
+    "claude-opus-5-6": "0.05",
     "claude-sonnet-5-5": "0.06",
+    "claude-sonnet-5-6": "0.06",
 }
 
 
@@ -171,3 +175,31 @@ def test_the_sonnet_variant_has_a_ceiling_that_lets_all_six_calls_through(
     assert needed < variant.max_usd_per_question <= needed * Decimal("1.25")
     # And the default ceiling would not do: that is why the file sets one.
     assert needed > real.max_usd
+
+
+@pytest.mark.parametrize("name", ["opus-5-5", "opus-5-6", "sonnet-5-6"])
+def test_the_model_comparison_variants_let_all_six_calls_through(clickhouse, marts_database, name):
+    """The three variants of the model comparison set the model, the cached prefix and a ceiling.
+    With the cache, a call's worst case prices its input as a cache write, so the ceiling is
+    higher than the one of `sonnet.yml`."""
+    from evalkit import variants
+
+    variant = variants.load(name, config.REPO_ROOT / "evals" / "variants", config.REPO_ROOT)
+    assert variant.model == f"claude-{name}" and variant.prompt_cache is True
+    assert (variant.descriptions, variant.prompt_addendum) == (None, "")
+    real = warehouse.load(WAREHOUSE_YML)
+    house = warehouse.Warehouse(
+        marts_database, real.tables, real.row_cap, real.max_iterations, real.max_usd
+    )
+    purse = Watching(variant.max_usd_per_question)
+    result = loop.run(
+        "Which is it?",
+        SixTurns(variant.model),
+        tools.Tools(ch.connect(database=marts_database), house),
+        purse,
+        max_iterations=house.max_iterations,
+        row_cap=house.row_cap,
+        prompt_cache=variant.prompt_cache,
+    )
+    assert result.status == "answered" and result.iterations == 6, result.reason
+    assert max(purse.room) < variant.max_usd_per_question <= max(purse.room) * Decimal("1.25")
