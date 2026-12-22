@@ -98,8 +98,8 @@ of 29 held-out questions
   search are scored against labels a model wrote, which nobody has checked.
 - The read-only user is not in force on the real server, and Airflow has not added a day.
 - Refusals are the weak spot: a few questions the data cannot answer still get a number.
-- The figures are of `claude-haiku-5-5`, except in one comparison of models, made under the
-  prompt that was the default until 2026-12-22 ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)). No
+- The figures are of `claude-haiku-5-5`, except in the comparisons of models
+  of 2026-12-22 ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)). No
   other provider has completed a run.
 - The difference with the external source can be located but not settled: it publishes no
   methodology.
@@ -353,13 +353,18 @@ ClickHouse.
   ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)). It fails on an
   agent that broke, not on one that got slightly worse: identical runs already differ by a
   couple of those questions, and the limit is set from that.
-- **Larger models have been compared once, under the earlier default prompt.** By a rule written
+- **Larger models have been compared on one set of questions only.** Under the earlier
+  default prompt, by a rule written
   first, three runs each on the held-out questions of v2, `claude-sonnet-5-6` and
   `claude-opus-5-5` are level here and both better than `claude-haiku-5-5`, at 0.01973, 0.03399
-  and 0.00123 USD a question. Level is not equal: the set has few questions they miss. The
+  and 0.00123 USD a question. Level is not equal: the set has few questions they miss.
+  Under the present prompt `claude-sonnet-5-6` was compared with Haiku again, three runs each:
+  about the same on questions with an answer, and better on refusals, 60 of 60 in every run
+  against 52 to 55, at 0.01591 and 0.00119 USD a question. The
   default stays `claude-haiku-5-5`, and every other figure is its own, except one run of
   `claude-sonnet-5-5` on the `dev` questions
   ([`evals/results/2026-12-22_models.md`](evals/results/2026-12-22_models.md),
+  [`evals/results/2026-12-22_models-new-default.md`](evals/results/2026-12-22_models-new-default.md),
   [docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)).
   A second provider was tried for that same model and its one run did not complete.
 
@@ -644,7 +649,7 @@ located to one to three hours, listed at the end of the draft.
   defined, and it is what the agent connects as on GitHub's runner. The real server has not
   turned it on.
 - **The agent is measured on a copy, and almost always with one model.** Two sets of cases on a
-  committed copy of the marts, `claude-haiku-5-5` but for one comparison of models, three runs
+  committed copy of the marts, `claude-haiku-5-5` but for two comparisons of models, three runs
   of each variant. The smart-money table is empty in that copy,
   so nothing about smart money is measured except that the agent refuses. The explanations
   the agent writes are not graded: the judge that would do it is not calibrated.
@@ -711,7 +716,7 @@ described above, and items 10 to 12 are what those are missing.
     spread between runs.
 12. **More than one model.** The same cases on a second model and on a second provider. A
     variant can already name a model, and larger ones of the same provider have been compared
-    once ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)); a second provider has not.
+    on one set ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)); a second provider has not.
 
 **What I would do first at production scale:** streaming ingestion, because a daily batch
 cannot answer "what happened in the last five minutes"; reorg handling, because streaming at

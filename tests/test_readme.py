@@ -425,7 +425,7 @@ def test_the_agent_section_says_what_it_is_what_it_cannot_do_and_what_is_not_don
     for said in (
         "The judge is not calibrated.",
         "The regression check on pull requests is new and coarse.",
-        "Larger models have been compared once, under the earlier default prompt.",
+        "Larger models have been compared on one set of questions only.",
     ):
         assert said in not_done, said
     other_warehouse = body.split("**Not tied to this domain.**")[1].split("**What is not done")[0]
