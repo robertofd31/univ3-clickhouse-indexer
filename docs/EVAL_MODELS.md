@@ -75,3 +75,12 @@ and, case by case, how many only one model of a pair gets right.
   tried, so a model may do better, or cost less, at another.
 - The prompt was written for the small model and is not tuned for the others.
 - Three runs are a rough estimate of the noise.
+
+## Note added on 2026-12-22, after the trial runs and before any run on `test`
+
+The three trial runs (three `dev` questions each: 51115814069, 51115860636 and 51115896604)
+were accepted, with no error, and cost 0.077, 0.120 and 0.121 USD. At that price per
+question a run on 170 cases would come close to its `max_usd`, or pass it, and be cut short.
+So each `max_usd` changes, and nothing else does: `sonnet-5-6` 6.50, `opus-5-5` and
+`opus-5-6` 10.50. The total stays at 50 USD, so fewer than three runs of `opus-5-6` are now
+likely.
