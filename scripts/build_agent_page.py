@@ -10,10 +10,11 @@ one committed results file of the evaluation, and every figure is copied or coun
 **Which file.** ``RESULTS``, one constant. It is one of the three complete runs of the
 variant ``baseline`` on golden set v2, of 2026-10-20 (docs/EVALS.md, "Baseline on v2: three
 complete runs"); of the three, the one that section lists first. Among the committed results
-those are the newest complete runs asked with the default system prompt: the file records its
-SHA-256, ``9df22d15...``, which DECISIONS.md, entry 28, "Outcome, completed", says the default
-stays at. Nothing in the repository says which of the three to show, so the choice of the
-first is this script's. To show another run, change ``RESULTS`` and run the script again.
+those were the newest complete runs asked with the system prompt that was the default until
+2026-12-22: the file records its SHA-256, ``9df22d15...``, and DECISIONS.md, entry 28, "Outcome,
+in force", says which one replaced it. Nothing in the repository says which of the three to
+show, so the choice of the first is this script's. To show another run, change ``RESULTS`` and
+run the script again.
 
 Whether the file is a run of the default is computed on every build, not written:
 ``not_the_default`` compares what the file records (variant, the variant file's SHA-256,
