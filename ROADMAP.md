@@ -522,3 +522,61 @@ bottom.
   pre-registration, since it can turn right answers into `ungrounded`), whether the guard
   should refuse a `SELECT` without a `FROM`, or whether the wording of `docs/AGENT.md`
   changes and the behaviour stays. R21 changed none of them.
+
+## R26. Freshness of the raw table, declared in dbt and asked by hand
+
+- Tags: `ready`
+- Status: todo
+- Pillar: A
+- Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/122
+- **Why.** Competence: data freshness declared as a check. The README says the tables still end on 2026-09-25, but a reader with the
+  warehouse in front has no command that answers "how old is this data?". `raw_swaps` is
+  declared as a dbt source with no `freshness` and no `loaded_at_field`, although it has
+  `block_timestamp`. This is not the DAG's check: R18 ruled a check against the clock out
+  there, and `src/univ3_indexer/day_check.py` compares the loaded day with itself. This one
+  is run by hand, outside the DAG, and is expected to fail while no day is being added.
+- **Done when.**
+  - `raw_swaps` in `dbt/models/staging/sources.yml` has `loaded_at_field: block_timestamp`
+    and a `freshness` with `warn_after` and `error_after`. The hours follow from the DAG's
+    schedule (`airflow/dags/univ3_daily.py`, 00:30 UTC, one whole day per run), and a comment
+    next to them says how.
+  - A test reads `sources.yml` without a server and fails if either is missing.
+  - The README's "How to run it" gives the command, through `scripts/run_dbt.py` as every
+    other dbt command, and says that on today's data it reports an error, and why.
+  - The DAG is not changed.
+
+## R27. A day cut short stops the next day's run too
+
+- Tags: `ready`
+- Status: todo
+- Pillar: A
+- Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/121
+- **Why.** GOAL.md, criterion 4. `check_day` (R18) fails the run of a day that was cut short, so dbt does not model
+  it in that run. The next day's run checks only its own date and then rebuilds the marts
+  from the whole raw table, with the short day inside: the marts end up holding a day the
+  check had refused, and that run is green.
+- **Done when.**
+  - `python -m univ3_indexer.day_check --date D` also judges the day before D by the same
+    rule and exits non-zero when that day is incomplete, naming it in the reason.
+  - The day before is not judged when it is earlier than the first full UTC day of the data
+    (`START_DATE` in `airflow/dags/univ3_daily.py`, 2026-08-10); where that date is written
+    for both to agree is part of the task, and a test holds them equal.
+  - Tests without a server cover: both days whole, the day before short, the day before
+    empty, and D equal to the first full day.
+  - The comment of `check_day` in the DAG, its row in `airflow/README.md` and the module's
+    docstring say what it does now,
+    and what it still does not see: a short day older than the day before.
+
+## R28. A traces line nested too deep is a malformed line
+
+- Tags: `ready`
+- Status: todo
+- Pillar: D
+- Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/121
+- **Why.** GOAL.md, criterion 3. `python -m agent.trace_summary` promises to count malformed lines and go on.
+  `parse_line` catches `ValueError`, and a line of some hundred thousand `[` raises
+  `RecursionError` in `json.loads`, so one bad line stops the whole summary.
+- **Done when.**
+  - `parse_line` returns None for such a line, and a test with it fails without the change.
+  - A file with that line between two good spans gives the summary of the two and counts one
+    malformed line.
