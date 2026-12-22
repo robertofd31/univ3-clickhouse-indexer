@@ -1147,8 +1147,9 @@ Written by the agent at the owner's request on 2026-10-20. The owner asked for t
 be written for him; the decision is his.
 
 - Date: 2026-10-20
-- Status: Accepted, **not in force**: the fifth entry's rule failed on refusal recall, so
-  the default did not change (see "Outcome" at the end of this entry)
+- Status: Accepted, **in force since 2026-12-22**: the fifth entry's rule failed on refusal
+  recall, and the sixth entry, with new runs and the guards of decision 29, held (see the
+  three "Outcome" notes at the end of this entry)
 
 **Context.** On golden set v2 the variant `zero-day` fixed all 8 `test` cases with an answer
 that the baseline got wrong, with every guard holding (fourth entry of
@@ -1231,6 +1232,16 @@ were needed. The rule fails on refusal recall, so the default does not change: #
 its own revert, and the prompt stays `9df22d15…`. Per run the two prompts refused the same
 on average (91.1%); only the per-case majority differs, by two cases, which is within the
 spread of identical runs. The rule was written before the runs and is applied as written.
+
+**Outcome, in force (2026-12-22, #126).** Written by the agent under
+[decision 30](#30-what-the-owner-delegates-and-what-stays-his). The sixth entry asked again with
+new runs and the guards of decision 29: 51124729867, 51124764890 and 51124803544, which
+replaced a set with one API error on the owner's word. All three measures hold against
+`zero-day` (means on `test`: 108.67 right against 108.67, 54.67 refused against 54.67, 0
+wrongly refused against 0.33), so the default prompt is `89acfeae…`. Known when it was
+adopted: on the 20 `dev` cases with no answer it refuses less than `zero-day` in every run
+([docs/EVALS.md](docs/EVALS.md#the-same-default-under-the-per-run-means-guards-adopted)).
+The rule reads `test` only, and it is applied as written.
 
 ## 29. Guards on a change compare per-run means, with a margin from the baseline's spread
 

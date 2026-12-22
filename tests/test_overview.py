@@ -157,11 +157,13 @@ def test_every_key_figure_is_the_one_its_file_gives(page, shown, path, said):
 
 
 def test_what_is_opt_in_or_not_adopted_says_so(page):
-    """The page must not overstate: the fix is not the default, Airflow and the read-only
-    user are opt-in, the judge's labels were written by a model."""
+    """The page must not overstate: the fix became the default in a second version, which
+    refuses less on the design questions; Airflow and the read-only user are opt-in; the
+    judge's labels were written by a model."""
     text = re.sub(r"<[^>]+>", " ", page)
     for said in (
-        "Not the default.",
+        "Now the default, in a second version.",
+        "it still refuses less than the first version",
         "opt-in, no day added yet",
         "opt-in on the real server",
         "labels written by a model",

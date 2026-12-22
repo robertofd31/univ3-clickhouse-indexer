@@ -82,8 +82,10 @@ bottom.
 
 ## R03. Re-test the coverage-based default with the new guards
 
-- Tags: `needs-run`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126
+- Note: 2026-12-22: the three measures hold and the coverage default is the default. On `dev`
+  it refuses less than `zero-day` in every run; the figures are in `docs/EVALS.md`.
 - Note: https://github.com/orwee/univ3-clickhouse-indexer/pull/100 was merged on 2026-11-17 before its three runs and reverted the same day in
   https://github.com/orwee/univ3-clickhouse-indexer/pull/106, so `main` holds neither the sixth entry nor the prompt change. Both come back
   in a pull request of their own; the notes below were written before that.
@@ -273,7 +275,10 @@ bottom.
 ## R14. Pre-register a refusal paragraph for other sources and other protocol versions
 
 - Tags: `needs-run`
-- Status: blocked: waits for R03's result
+- Status: todo
+- Note: 2026-12-22: R03 is in (https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126), so the baseline of this entry is the coverage default
+  (prompt `89acfeae…`), with the runs 51124729867, 51124764890 and 51124803544. On `dev`, 7 of
+  their 17 missed refusals are the two families this paragraph is about.
 - Note: the owner said yes on 2026-10-27 in the Inbox (#94): the paragraph drafted in #98's
   description, with the per-run-means guards of R13. Tag changed to `needs-run` in https://github.com/orwee/univ3-clickhouse-indexer/pull/100.
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/98
@@ -289,8 +294,13 @@ bottom.
 
 ## R15. The coverage default leaves `other-pool` questions without an answer at the 6-call cap
 
-- Tags: `needs-decision`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126
+- Note: decided on 2026-12-22, by delegation (decision 30): the cap stays at 6. In R03's three
+  runs it happens again on `dev` (`v2-u-other-pool-003` and `-005`, 2 of 3 runs each), but on
+  `test` 2 of 180 answers to questions with no answer ended without one, against 3 of 180
+  under `zero-day`, and all 18 `other-pool` runs were refused. Most missed refusals gave a value,
+  which more calls would not stop, and a higher cap would cost more on every question.
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/100, at the owner's request in the Inbox (#94)
 - **Why.** In R02 (#98), on `dev`, the coverage default (fifth entry's runs) ended
   `v2-u-other-pool-005` without an answer in 2 of 3 runs and `v2-u-other-pool-003` in 1 of 3,

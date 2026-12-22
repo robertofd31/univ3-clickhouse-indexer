@@ -1025,6 +1025,62 @@ rule says, not a finding that the rewrite harms refusals. A rule fixed before th
 kept even when it is close. The regression check of #90 (`eval-pr` run
 [39422766938](https://github.com/orwee/univ3-clickhouse-indexer/actions/runs/39422766938)) passed.
 
+### The same default under the per-run-means guards: adopted
+
+[Decision 29](../DECISIONS.md#29-guards-on-a-change-compare-per-run-means-with-a-margin-from-the-baselines-spread)
+changed how a guard is read, for later comparisons only. So the
+[sixth entry](EVAL_PREREGISTRATION.md#sixth-entry-the-coverage-default-again-under-the-per-run-means-guards)
+asked the fifth entry's question again, with new runs of the same prompt (`89acfeae…`) and
+those guards. Golden v2, split `all`, repetitions 1, `max_usd` 1.00.
+
+| Run | Commit | Questions asked | Ended in an error | Spent, USD | Used by the rule |
+|---|---|---|---|---|---|
+| [51115571389](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51115571389) | `af80d6a` | 240 | 1 (HTTP 520) | 0.4745690 | no |
+| [51115607844](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51115607844) | `af80d6a` | 240 | 0 | 0.4773581 | no |
+| [51115641053](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51115641053) | `af80d6a` | 240 | 0 | 0.4711009 | no |
+| [51124729867](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51124729867) | `d7bfa47` | 240 | 0 | 0.4863917 | yes |
+| [51124764890](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51124764890) | `d7bfa47` | 240 | 0 | 0.4762340 | yes |
+| [51124803544](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51124803544) | `d7bfa47` | 240 | 0 | 0.4703611 | yes |
+
+One question of the first set ended in an error of the model API, so that set decides
+nothing. The owner gave his word and a dated note, pushed in `d7bfa47` before any new run,
+replaced the three. Files: `evals/results/2026-12-22_coverage-default_<RUN_ID>.json`.
+
+| On `test` | `zero-day`, per run | Mean | New default, per run | Mean | Needed | Holds |
+|---|---|---|---|---|---|---|
+| Right, cases with an answer, of 110 | 109, 109, 108 | 108.67 | 110, 106, 110 | 108.67 | at least 107.67 | yes |
+| Refused, cases with no answer, of 60 | 55, 54, 55 | 54.67 | 55, 54, 55 | 54.67 | at least 53.67 | yes |
+| Refused, cases with an answer, of 110 | 0, 1, 0 | 0.33 | 0, 0, 0 | 0.00 | at most 1.33 | yes |
+
+**The rule, applied: not worse than `zero-day`, on per-run means within one case.** The
+regression check passed too (`eval-pr` run
+[51124729449](https://github.com/robertofd31/univ3-clickhouse-indexer/actions/runs/51124729449)), so the
+section "Days with no row" is in the default prompt. The old majority guard is reported and
+decides nothing: 54 of 60 refused, the count that failed the fifth entry.
+
+**What the rule does not look at: on `dev` it refuses less than `zero-day`.** Of the 20
+`dev` cases with no answer:
+
+| Refused on `dev`, per run, of 20 | |
+|---|---|
+| Default before this change (v2 baseline) | 15, 16, 17 |
+| `zero-day` | 18, 19, 18 |
+| New default, fifth entry's complete runs | 16, 16, 16 |
+| New default, the set with an error | 15, 15, 14 |
+| New default, the runs the rule uses | 12, 17, 14 |
+
+All nine runs are below the three of `zero-day`, so this is not one bad draw. On `test` the
+two refuse the same, and the rule was written for `test`; `dev` is 20 cases that were read
+to design changes. Against the default it replaces, the new one gains about 6 right answers
+a run on `test` and refuses about as much there; on `dev` it refuses 14.3 against 16.0 a run. In the
+three runs the rule uses, 11 of the 17 misses gave a value and 6 ended without an answer.
+R14 in [ROADMAP.md](../ROADMAP.md) is the next change aimed at refusals.
+
+The three guards are in `evals/results/2026-12-22_coverage-default_guards.md`. The spread is
+`evals/results/2026-12-22_coverage-default_golden_v2_spread.md`, one row per
+case `evals/results/2026-12-22_coverage-default_golden_v2_per_case.csv`, and the comparison
+`evals/results/2026-10-20_zero-day_vs_coverage-default.md`.
+
 ## The regression check on pull requests
 
 A pull request that changes the agent, the evaluation code, the evaluation's files or the
