@@ -188,6 +188,20 @@ def test_a_sheet_filled_by_a_model_is_never_reported_as_a_persons(files, tmp_pat
     assert "the person" not in report.lower().replace("agrees with a person", "")
 
 
+def test_a_models_sheet_is_refused_wherever_a_persons_is_expected(files, tmp_path):
+    name = tmp_path / "2026-12-23_model-labels_x.csv"
+    filled = fill(kit(files), name, lambda r: "faithful", lambda r: "yes")
+    cases = retrieval.load_cases(files["cases"])
+    with pytest.raises(labelling.LabellingError, match="which model"):
+        labelling.score(filled, [], cases, model=" ")
+    with pytest.raises(labelling.LabellingError, match="by a model"):
+        labelling.score(filled, [], cases)
+    before = files["sheet"].read_text()
+    with pytest.raises(labelling.LabellingError, match="by a model"):
+        labelling.to_sheet(filled, files["sheet"], "The owner")
+    assert files["sheet"].read_text() == before
+
+
 def test_compare_names_the_rows_two_sheets_disagree_on(files, tmp_path):
     one = fill(kit(files), tmp_path / "a.csv", lambda r: "faithful", lambda r: "yes")
     differ = {"j2": "unfaithful"}

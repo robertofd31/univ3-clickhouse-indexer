@@ -1341,9 +1341,9 @@ before the month does.
 
 **Decision.** Asked on 2026-12-23 for the hour of labelling that criterion 2 of `GOAL.md`
 needs, the owner decided not to do it and to have it done without a person. Two models filled
-the kit of `evals/calibration/LABELLING.md`, each alone and without seeing the labels already
-there. `sheet.labels.json` keeps saying `model`, and every report keeps the sentence that it is
-not a human calibration.
+the kit of `evals/calibration/LABELLING.md`, each alone and told not to look at the labels
+already there. `sheet.labels.json` keeps saying `model`, every report keeps the sentence that it
+is not a human calibration, and criterion 2 of `GOAL.md` stays unmet.
 
 **Alternative.** Copying the new labels into the sheet as if they were a person's, which would
 close the criterion on paper.

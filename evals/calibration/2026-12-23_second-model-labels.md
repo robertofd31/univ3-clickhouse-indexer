@@ -10,18 +10,23 @@ its own, with section 3 of that guide and the judge's rubric. They were told to 
 else and to decide each row by reading it.
 
 What was not blind: the guide says that about half of the judge rows were altered, and some of
-the documentation sections in the retrieval rows describe this sheet, with how many rows the
-earlier model called unfaithful and the numbers of three of them (3, 7 and 16). One of the two
-reported it. The instructions were followed on trust; nothing prevented reading other files.
+the documentation sections in the retrieval rows describe this sheet. They say that the earlier
+model called rows 3, 7 and 16 unfaithful, that the judge calls them faithful and that the judge
+is right. Those are the rows where both new models differ from the earlier labels, so their
+agreement with the judge there is not independent evidence. One of the two said it had seen
+this. The instructions were followed on trust; nothing prevented reading other files.
 
 ## What it shows
 
 - **The judge's rows.** The two agree with each other on 29 of 30 and with the judge on 29 and
   30. The row they differ on is 13, which was not altered: the explanation says that no day
-  lacks a row, and an earlier query had returned 45 rows for 46 days.
+  lacks a row, and an earlier query had returned 45 rows for 46 days. The stricter model also
+  noted a pool address misquoted in it.
+- **Against the earlier labels of the sheet**, 26 of 30 (rows 3, 7, 13 and 16 differ) and 27 of
+  30 (3, 7 and 16).
 - **The retrieval rows.** Both gave the same 68 answers. They confirm the 25 sections already
-  labelled and say that 11 more also answer. The labels were right and incomplete, so the
-  recall in `docs/EVALS.md` counts some right answers as misses. The cases were not changed:
+  labelled and say that 11 more also answer. If they are right, the recall in `docs/EVALS.md`
+  counts some right answers as misses. The other 24 cases were not checked. The cases were not changed:
   adding the sections now would raise a figure already published on `test`.
 
 The two models, the earlier one and the judge are all of one family. Agreeing with each other
@@ -29,7 +34,8 @@ is weaker evidence than it looks.
 
 ## Between the two
 
-2026-12-23_model-labels_opus-5-6.csv against 2026-12-23_model-labels_sonnet-5-6.csv.
+Two models, no person: `2026-12-23_model-labels_opus-5-6.csv` against
+`2026-12-23_model-labels_sonnet-5-6.csv`.
 
 | Rows | Compared | Same label | Cohen's kappa | Different |
 |---|---|---|---|---|

@@ -96,8 +96,8 @@ of 29 held-out questions
 **Still open.**
 
 - No person has labelled anything: the judge of the agent's explanations and the retrieval
-  search are scored against labels a model wrote. Two other models labelled the same rows
-  blind ([report](evals/calibration/2026-12-23_second-model-labels.md)); no person has.
+  search are scored against labels a model wrote. Two other models labelled the judge's 30 rows
+  and 20 of the 44 search cases ([report](evals/calibration/2026-12-23_second-model-labels.md)); no person has.
 - The daily pipeline has only just started on the real server, and the agent has not been run there.
 - Refusals are the weak spot: a few questions the data cannot answer still get a number.
 - The figures are of `claude-haiku-5-5`, except in the comparisons of models

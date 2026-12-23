@@ -182,6 +182,9 @@ def read_filled(path: Path) -> list[dict]:
     return rows
 
 
+MODEL_FILE = "model-labels"
+
+
 def judge_labels(rows: list[dict]) -> dict[str, str]:
     """The labels of the judge rows, by the sheet's row number."""
     return {row["item"][1:]: row["label"] for row in rows if row["kind"] == JUDGE}
@@ -276,7 +279,17 @@ def compare(one: Path, other: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _refuse_a_models_file(filled: Path) -> None:
+    """A sheet a model filled is named so, and is never taken for a person's."""
+    if MODEL_FILE in filled.name:
+        raise LabellingError(f"{filled.name} was filled by a model, not by a person: see --model")
+
+
 def score(filled: Path, verdicts: list[dict], cases: list[dict], model: str | None = None) -> str:
+    if model is not None and not model.strip():
+        raise LabellingError("--model must say which model filled the sheet")
+    if model is None:
+        _refuse_a_models_file(filled)
     rows = read_filled(filled)
     labeller = (
         {"labelled_by": "model", "who": model}
@@ -303,6 +316,7 @@ def to_sheet(filled: Path, sheet: Path, who: str) -> int:
     """Write the person's judge labels into the sheet and say, beside it, that a person did."""
     if not who.strip():
         raise LabellingError("--who must say who labelled")
+    _refuse_a_models_file(filled)
     labels = judge_labels(read_filled(filled))
     with sheet.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
