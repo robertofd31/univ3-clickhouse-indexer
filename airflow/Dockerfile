@@ -23,7 +23,12 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/project-venv \
     UV_NO_SYNC=1 \
     PYTHONDONTWRITEBYTECODE=1
 
+# The container runs as AIRFLOW_UID, which can be another user than the one that builds the
+# image, and uv must be able to write its cache as that user: a directory that does not exist
+# yet, under /tmp. Hence --no-cache below, which would create it as the build's user.
+ENV UV_CACHE_DIR=/tmp/uv-cache
+
 WORKDIR /opt/project
 COPY --chown=airflow:root pyproject.toml uv.lock .python-version ./
-RUN UV_NO_SYNC=0 uv sync --frozen --group dbt
+RUN UV_NO_SYNC=0 uv sync --frozen --no-cache --group dbt
 COPY --chown=airflow:root . .

@@ -23,7 +23,7 @@ x-airflow-common: &airflow-common
   env_file:
     - ${CLICKHOUSE_ENV_FILE:-${HOME}/secrets/clickhouse.env}
     - ${AIRFLOW_ENV_FILE:-${HOME}/secrets/airflow.env}
-  environment:
+  environment: &airflow-environment
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
@@ -47,10 +47,12 @@ x-airflow-common: &airflow-common
 
 services:
   airflow-postgres:
-    image: postgres:16.4
+    image: postgres:16.15-bookworm
     env_file:
       - ${AIRFLOW_ENV_FILE:-${HOME}/secrets/airflow.env}
     environment:
+      ALCHEMY_API_KEY: "" # only the scheduler runs tasks, see below
+      GITHUB_ALERT_TOKEN: ""
       POSTGRES_USER: airflow
       POSTGRES_DB: airflow
     volumes:
@@ -64,6 +66,10 @@ services:
   # Runs once: creates or migrates the metadata tables, then exits.
   airflow-init:
     <<: *airflow-common
+    environment:
+      <<: *airflow-environment
+      ALCHEMY_API_KEY: ""
+      GITHUB_ALERT_TOKEN: ""
     command: ["airflow", "db", "migrate"]
     depends_on:
       clickhouse:
@@ -73,8 +79,15 @@ services:
 
   # The web UI and the API the tasks report to. The admin password is written from the
   # environment into the file the auth manager reads, inside the container only.
+  #
+  # The two keys of the tasks are blank here: LocalExecutor runs the tasks in the scheduler,
+  # and no other container needs them.
   airflow-apiserver:
     <<: *airflow-common
+    environment:
+      <<: *airflow-environment
+      ALCHEMY_API_KEY: ""
+      GITHUB_ALERT_TOKEN: ""
     command:
       - bash
       - -c
@@ -100,6 +113,10 @@ services:
   # Reads the files in airflow/dags and tells the scheduler what DAGs there are.
   airflow-dag-processor:
     <<: *airflow-common
+    environment:
+      <<: *airflow-environment
+      ALCHEMY_API_KEY: ""
+      GITHUB_ALERT_TOKEN: ""
     command: ["airflow", "dag-processor"]
     restart: unless-stopped
 
