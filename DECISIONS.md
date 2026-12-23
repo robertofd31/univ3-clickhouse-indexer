@@ -1340,13 +1340,14 @@ before the month does.
 ## 31. No person will label, and the reports keep saying so
 
 **Decision.** Asked on 2026-12-23 for the hour of labelling that criterion 2 of `GOAL.md`
-needs, the owner decided not to do it and to have it done without a person. Two models filled
+needed, the owner decided not to do it and to have it done without a person. Two models filled
 the kit of `evals/calibration/LABELLING.md`, each alone and told not to look at the labels
-already there. `sheet.labels.json` keeps saying `model`, every report keeps the sentence that it
-is not a human calibration, and criterion 2 of `GOAL.md` stays unmet.
+already there. `sheet.labels.json` keeps saying `model`, and every report keeps the sentence that it
+is not a human calibration. The owner then approved a new text for criterion 2, which asks
+for this and no longer for a person.
 
 **Alternative.** Copying the new labels into the sheet as if they were a person's, which would
-close the criterion on paper.
+have closed the criterion, as it was then, on paper.
 
 **Why.** What a second reading by a model can find, it found: one row of the judge's sheet
 worth reading twice, and 11 sections that answer a question and were not labelled.

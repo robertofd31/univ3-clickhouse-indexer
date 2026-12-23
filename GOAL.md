@@ -26,11 +26,11 @@ met when the evidence exists in `main`, not when a pull request says so.
    `docs/EVAL_PREREGISTRATION.md` whose guards are computed from per-run means and the spread
    between runs, not from a one-case margin on per-case majorities. Evidence: the entry, its
    three complete runs in `evals/results/`, and a DECISIONS entry written by the owner.
-2. **A person has labelled.** The judge's 30 calibration rows
-   (`evals/calibration/sheet.csv`) and at least 20 retrieval cases are labelled by the owner,
-   `sheet.labels.json` says `person`, and Cohen's kappa (judge) and the agreement with the
-   model-written labels (retrieval) are reported in `docs/EVALS.md` with the file they come
-   from.
+2. **The labels are cross-checked, without a person.** Two models label, separately, the
+   judge's 30 calibration rows (`evals/calibration/sheet.csv`) and at least 20 retrieval
+   cases. Their agreement is published in `docs/EVALS.md`, which says that it is not a human
+   calibration, and the judge's verdicts are not used as a result. (Changed on 2026-12-23
+   with the owner's approval of this text; it asked for the owner's own labels.)
 3. **The agent is a small HTTP service with traces.** One endpoint asks the agent a
    question and returns the answer, the SQL and the explanation, with a trace per question.
    Its tests run in `make test` with a scripted model: no key, no network.

@@ -1267,7 +1267,8 @@ Both things that were expected were checked against the key, and both held:
   here says how the judge agrees with a person.
 
 **Two more models labelled the sheet on 2026-12-23**, shown every query:
-`claude-opus-5-6` agrees with the judge on 29 of 30 rows and `claude-sonnet-5-6` on 30 of 30
+`claude-opus-5-6` agrees with the judge on 29 of 30 rows and `claude-sonnet-5-6` on 30 of 30,
+and the two agree with each other on 29 (kappa 0.933)
 ([report](../evals/calibration/2026-12-23_second-model-labels.md)). It is agreement between
 models of one family, and the kit's own text gives away the answer on rows 3, 7 and 16. The owner decided that day not to label by hand
 ([decision 31](../DECISIONS.md#31-no-person-will-label-and-the-reports-keep-saying-so)).
@@ -1283,8 +1284,9 @@ files and a measurement of it ([decision 27](../DECISIONS.md#27-questions-about-
 - [`evals/rag_cases.jsonl`](../evals/rag_cases.jsonl): 44 questions, 15 `dev` and 29 `test`
   (fixed seed), each with the sections that answer it and 2 to 4 key facts.
   **The labels were written by a model, not by a person.** Two other models checked 20 of the
-  44 cases on 2026-12-23: both confirmed the 25 labelled sections, and both said that 11 of
-  the 43 sections shown and not labelled also answer. So recall here counts some right
+  44 cases on 2026-12-23 and gave the same answer on all 68 sections shown. It is not a human
+  calibration. Both confirmed the 25 labelled sections, and both said that 11 of the 43 not
+  labelled also answer. So recall here counts some right
   answers as misses ([report](../evals/calibration/2026-12-23_second-model-labels.md)).
 - [`evalkit.retrieval`](../src/evalkit/retrieval.py) computes recall@k (the share of cases
   with a relevant section among the first k different sections) and MRR. No model, no cost;
@@ -1373,11 +1375,13 @@ on the branch `feat/rag-docs` at `d2f3f44`, variant `docs`, split `test` (29 cas
 |---|---|
 | Correct (every key fact present) | 19 of 29 = 65.5% [47.3%, 80.1%] |
 | Key facts present | 54 of 67 |
-| Grounded, over the 27 answers in words | 24 of 27 = 88.9% [71.9%, 96.1%] |
 | A section that answers was among the chunks the agent was given | 26 of 29 |
 | A section that answers was cited | 26 of 29 |
 | Ended answered / refused | 27 / 2 |
 | Spent: agent, judge | 0.0426 + 0.3924 = 0.4350 USD |
+
+The judge's verdicts on this run (**Grounded**) are in the dated report and are not a result:
+no person has checked that rubric. They were in this table until 2026-12-23.
 
 What it does not say: the labels were written by a model; the intervals are wide; the key-fact
 test misses facts stated in other words, so 65.5% is a floor on what the answers contain,
