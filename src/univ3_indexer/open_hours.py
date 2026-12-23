@@ -118,8 +118,8 @@ def render(client, database: str, raw: Path, gecko: external.GeckoTerminalClient
         "# The open pool-days, hour by hour",
         "",
         "Exploratory: written after seeing which days stayed open. Ours = displaced swaps valued "
-        "at the reference price, USDC at 1 USD. A whole day is the sum of the source's hourly "
-        "candles, which can differ in the second decimal from its daily one.",
+        "at the reference price, the others at their stablecoin leg, USDC at 1 USD. 0 in the "
+        "column of the round trip means that the hour has none.",
         "",
         "## 1. The source's hour divided by ours, and the source's price of USDC",
         "",
@@ -154,8 +154,6 @@ def render(client, database: str, raw: Path, gecko: external.GeckoTerminalClient
         "|" + "---|" * 10,
     ]
     for day, label in DAYS:
-        if day in PRICE_DAYS:
-            continue
         swaps, ours, theirs = data[(day, label)]
         gap = {h: ours.get(h, (0, 0))[1] - c[3] for h, c in theirs.items()}
         hour = max(gap, key=lambda h: abs(gap[h]))

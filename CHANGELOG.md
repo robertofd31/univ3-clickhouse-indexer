@@ -15,7 +15,7 @@ here are the ones of that day's run.
   the data grew; same rows, less memory (#132).
 - **The 31 new flagged pool-days.** A second out-of-sample test of finding 7, with its rule
   committed first, brings 22 inside and is mixed by that rule. Of the other nine, four are a day
-  on which USDC was not worth 1 USD, four have the size of one round trip each, and one is
+  on which the source priced USDC well below 1 USD, four have the size of one round trip each, and one is
   explained in part ([findings](docs/RECONCILIATION_FINDINGS.md)).
 
 What changed between 2026-09-25 and this entry, mostly the agent and its evaluation, is in

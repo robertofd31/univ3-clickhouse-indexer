@@ -70,7 +70,7 @@ data and is not used: for USDC/WETH 0.01% the source's daily close is the price 
 it stayed between 0.9990 and 1.0008, both over the 30 days compared then and over the 41
 compared on 2026-09-21 (`close_usd` in `external_daily_volume`).
 
-**A day on which it was not (2026-12-23).** On 2026-10-29 the source's own price of USDC fell to
+**A day on which the source had it far from 1 USD (2026-12-23).** On 2026-10-29 the source's own price of USDC fell to
 0.813 USD, and the hour of 20:00 UTC closed at 0.855. All four pools are flagged that day. Hour
 by hour ([open hours §1](evidence/2026-12-23/open_hours.md#1-the-sources-hour-divided-by-ours-and-the-sources-price-of-usdc)) the
 source has the same volume as this pipeline until 19:00, 87% to 91% of it at 20:00, 86% to 94%
@@ -144,7 +144,8 @@ earlier days (2026-08-10 to 2026-08-19) were fetched, and then run unchanged
   it makes two hold-out days worse (USDC/WETH 0.01% 2026-08-11, +1.31% to +1.93%; wstETH/USDC
   0.05% 2026-08-11, -9.01% to +2.50%).
 - *What the hold-out adds that H2 does not touch.* USDC/WETH 0.05% on 2026-08-19: +7,766,114
-  USD (+2.63%), by far the largest single difference in the project (the next is +1,615,421), 82% of it in
+  USD (+2.63%), by far the largest single difference in the project then (the next is +1,615,421;
+  2026-10-29 passed it later, see finding 4), 82% of it in
   one hour (15h), and unchanged by the revaluation (+2.65%). With 2026-08-27 and 2026-08-29 in
   the same pool, that is three days where the source has less than the chain in a pool that
   has almost no displaced swaps: a second mechanism that this project has not identified.
@@ -214,10 +215,18 @@ USDC/WETH 0.01%, with displaced swaps valued as above:
 | 2026-12-19 | +11.30% | -0.01% |
 | 2026-09-03 | +1.61% | +1.31% |
 
+The definition of a round trip here is stablecoin legs within 1% of each other; the figures
+revalue only the displaced swaps, so they differ a little from older ones that revalue all.
+
 On six of the seven the difference is the size of one round trip, both legs, as if the source had
 not counted it. It does count others: leaving out every displaced swap was refuted above. Why it
 would miss these is not known. On 2026-08-17 in wstETH/USDC 0.05% the same rule takes a difference of
-857 USD in the hour to 10. It explains none of the four days of USDC/WETH 0.05%.
+857 USD in the hour to 10.
+
+Where the rule does not work: it explains none of the four days of USDC/WETH 0.05% in August,
+there is no round trip in the hour that differs most on 2026-10-29 in any pool, and on
+2026-12-04 it makes things worse: USDC/WETH 0.05% goes from -1.69% to -3.34%, and USDC/WETH 0.01%, which was inside
+1%, from -0.43% to -2.31%. There the source reads as if it had counted that round trip.
 
 ### 8. 2026-08-29: three pools high on a quiet Saturday — PARTLY EXPLAINED
 
@@ -253,7 +262,8 @@ apart ([DECISIONS.md #16](../DECISIONS.md#16-a-pool-day-is-flagged-beyond-1-and-
 ## What is still open
 
 Updated on 2026-12-23. A day is out of this list when a reading brings it inside 1%, and none of
-the readings is confirmed by the source.
+the readings is confirmed by the source. Days under 1,000 USD are not listed, except 2026-08-17,
+which was here before: five of the second hold-out stay beyond 1% that way.
 
 | Pool-day | Difference | What is known |
 |---|---|---|
@@ -262,5 +272,5 @@ the readings is confirmed by the source.
 | USDC/WETH 0.01%, 2026-09-03 | +1.59%, +710,478 USD | One hour (17h, +631,096 USD); +1.31% without its largest round trip; UNEXPLAINED |
 | USDC/WETH 0.05%, 2026-08-19 (hold-out) | +2.63%, +7,766,114 USD | 82% in one hour (15h); 7 displaced swaps; unchanged by revaluation; 2026-09-25: its 820 receipts rule out netting inside a transaction (3,270 USD); UNEXPLAINED |
 | USDC/WETH 0.05%, 2026-08-20 (hold-out, secondary) | +1.07%, +1,273,956 USD | No displaced swap; UNEXPLAINED |
-| wstETH/USDC 0.05%, 2026-08-17 (hold-out) | +121.53%, +812 USD | Below the absolute threshold; one round trip of 847 USD is 857 USD of it; still +1.67%, a few USD |
-| USDC/WETH 0.05%, 2026-12-04 | -1.29%, -2,324,919 USD | 22h and 23h; the source's price of USDC reached 1.08 USD, but its volume is 4.4% and 3.4% above ours there and 2.0% in USDC/WETH 0.01%, so the price alone does not account for it; PARTLY EXPLAINED |
+| wstETH/USDC 0.05%, 2026-08-17 (hold-out) | +121.53%, +812 USD | Below the absolute threshold; its largest round trip, 847 USD, is about the size of the difference; +1.67% without it, a few USD |
+| USDC/WETH 0.05%, 2026-12-04 | -1.29%, -2,324,919 USD | 22h and 23h; the source's price of USDC reached 1.08 USD, but its volume is 4.4% and 3.4% above ours there and 2.0% in USDC/WETH 0.01%, so one price for both does not account for it; PARTLY EXPLAINED |

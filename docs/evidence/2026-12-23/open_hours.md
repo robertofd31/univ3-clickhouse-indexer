@@ -1,6 +1,6 @@
 # The open pool-days, hour by hour
 
-Exploratory: written after seeing which days stayed open. Ours = displaced swaps valued at the reference price, USDC at 1 USD. A whole day is the sum of the source's hourly candles, which can differ in the second decimal from its daily one.
+Exploratory: written after seeing which days stayed open. Ours = displaced swaps valued at the reference price, the others at their stablecoin leg, USDC at 1 USD. 0 in the column of the round trip means that the hour has none.
 
 ## 1. The source's hour divided by ours, and the source's price of USDC
 
@@ -32,6 +32,12 @@ Exploratory: written after seeing which days stayed open. Ours = displaced swaps
 
 | pool | date | hour | ours | source | difference | largest round trip, both legs, as ours | what is left without it | whole day, ours over the source | whole day without it |
 |---|---|---|---|---|---|---|---|---|---|
+| wstETH/USDC 0.3% | 2026-10-29 | 20 | 54,591 | 47,617 | +6,974 | 0 | +6,974 | +14.83% | +14.83% |
+| wstETH/USDC 0.05% | 2026-10-29 | 20 | 41,904 | 38,039 | +3,864 | 0 | +3,864 | +8.50% | +8.50% |
+| USDC/WETH 0.05% | 2026-10-29 | 20 | 73,838,605 | 65,674,195 | +8,164,410 | 0 | +8,164,410 | +5.60% | +5.60% |
+| USDC/WETH 0.01% | 2026-10-29 | 20 | 41,427,024 | 37,123,456 | +4,303,568 | 0 | +4,303,568 | +4.69% | +4.69% |
+| USDC/WETH 0.05% | 2026-12-04 | 23 | 53,120,114 | 54,924,460 | -1,804,345 | 2,975,203 | -4,779,548 | -1.69% | -3.34% |
+| USDC/WETH 0.01% | 2026-12-04 | 23 | 4,760,699 | 4,853,889 | -93,189 | 712,975 | -806,164 | -0.43% | -2.31% |
 | USDC/WETH 0.01% | 2026-11-25 | 11 | 2,186,411 | 648,294 | +1,538,117 | 1,537,701 | +416 | +8.10% | +0.02% |
 | USDC/WETH 0.01% | 2026-12-10 | 1 | 1,133,764 | 354,598 | +779,167 | 777,122 | +2,044 | +11.90% | -0.05% |
 | USDC/WETH 0.01% | 2026-12-18 | 14 | 890,382 | 729,036 | +161,347 | 160,170 | +1,177 | +1.93% | +0.05% |
