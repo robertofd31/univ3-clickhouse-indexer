@@ -30,9 +30,22 @@ started when the DAG was turned on that morning, not at 00:30 UTC.
 
 `make reconcile` in that run ([real_server_reconciliation.md](real_server_reconciliation.md),
 [real_server_reconciliation.csv](real_server_reconciliation.csv)): the internal comparison is exact, 0 differences. Against the
-external source, 535 pool-days compared and 49 beyond both thresholds. The days after
-2026-09-25 among them have not been looked into:
-[RECONCILIATION_FINDINGS.md](../../RECONCILIATION_FINDINGS.md) covers the earlier ones.
+external source, 535 pool-days compared and 49 beyond both thresholds: 18 already flagged on
+2026-09-25 and 31 new ones.
+
+## The 31 new flagged pool-days
+
+| | Pool-days |
+|---|---|
+| Inside 1% once displaced swaps are valued at the going price ([second hold-out](h2_second_hold_out.md)) | 22 |
+| 2026-10-29, the four pools: the source priced USDC as low as 0.813 USD ([open hours](open_hours.md)) | 4 |
+| The size of one round trip that the source seems not to count ([open hours](open_hours.md)) | 4 |
+| USDC/WETH 0.05% on 2026-12-04, explained in part | 1 |
+
+The first row is a test whose rule was [committed beforehand](../../H2_PREREGISTRATION_2.md), and
+its result is mixed: three of the four conditions hold. The others are readings made after seeing
+the days. The detail is in
+[RECONCILIATION_FINDINGS.md](../../RECONCILIATION_FINDINGS.md#7-round-trips-inside-one-block-valued-differently--partly-explained).
 
 ## The read-only user
 

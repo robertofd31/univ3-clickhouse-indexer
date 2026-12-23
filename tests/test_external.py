@@ -121,6 +121,10 @@ def test_request_shape_version_header_and_timeouts():
     assert call["params"] == {"aggregate": 1, "limit": 1000, "currency": "usd"}
     assert call["headers"]["Accept"] == "application/json;version=20230203"
     assert call["timeout"] == (5.0, 30.0)
+    session = FakeSession(FakeResponse(200, recorded(QUIET_POOL)))
+    gecko, _ = client(session)
+    gecko.ohlcv_raw(POOLS[0].address, "hour", 30, before_timestamp=1793232000)
+    assert session.calls[0]["params"]["before_timestamp"] == 1793232000
 
 
 def test_an_address_that_is_not_in_pools_yml_is_never_queried():
