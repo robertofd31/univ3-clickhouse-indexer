@@ -144,13 +144,13 @@ single range without gaps (`landing.check_coverage`).
 - **Days in order.** `fetch_day` appends to the landing zone. The first day after what is
   landed is fine; a day further on is refused (it would leave a gap).
 - **Memory.** Each container has a hard limit and no swap, set in `docker-compose.airflow.yml`.
-  The peaks are those of 2026-12-23 on the real server, with one daily run in them:
+  The peaks are the highest seen on 2026-12-23 on the real server, with one daily run in them:
 
   | Container | Peak | Limit |
   |---|---|---|
   | `airflow-scheduler`, which also runs the tasks | 846 MiB | 3 GiB |
-  | `airflow-apiserver` | 273 MiB | 1 GiB |
-  | `airflow-dag-processor` | 194 MiB | 768 MiB |
+  | `airflow-apiserver` | 281 MiB | 1 GiB |
+  | `airflow-dag-processor` | 234 MiB | 768 MiB |
   | `airflow-postgres` | 95 MiB | 512 MiB |
   | `airflow-init`, which runs once and exits | not measured | 1 GiB |
 

@@ -48,8 +48,8 @@ x-airflow-common: &airflow-common
 services:
   airflow-postgres:
     image: postgres:16.15-bookworm
-    # Every service has a hard limit and no swap, like ClickHouse (DECISIONS.md #6): a leak stops
-    # one container and not the machine. Peaks and limits: airflow/README.md, "Memory".
+    # Every service has a hard limit and no swap, like ClickHouse (DECISIONS.md #6): a leak ends
+    # in that container and does not take the machine down. Peaks and limits: airflow/README.md, "Memory".
     mem_limit: 512m
     memswap_limit: 512m
     env_file:
