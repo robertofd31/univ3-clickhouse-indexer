@@ -2,6 +2,8 @@
 
     PYTHONPATH=src uv run python -m evalkit.labelling kit [--out FILE]
     PYTHONPATH=src uv run python -m evalkit.labelling score FILLED --verdicts VERDICTS
+    PYTHONPATH=src uv run python -m evalkit.labelling score FILLED --verdicts VERDICTS --model TEXT
+    PYTHONPATH=src uv run python -m evalkit.labelling compare FILLED OTHER
     PYTHONPATH=src uv run python -m evalkit.labelling to-sheet FILLED --who TEXT
 
 ``kit`` writes one CSV under the data directory, never in the working copy, with two kinds
@@ -23,6 +25,8 @@ this section answer the question?) on a retrieval row.
 verdicts on the same sheet: percent agreement, Cohen's kappa and the table. The retrieval
 rows are compared with the model's labels, section by section (agreement, kappa, table),
 and case by case: whether a section the person said answers is one the model labelled.
+``--model`` says that a model filled the sheet, and which: the report then never calls its
+labels a person's. ``compare`` gives the agreement between two filled sheets of one kit.
 Altered rows caught needs the sheet's key, which is not here: ``to-sheet`` copies the judge
 labels into the sheet, so that ``calibration agree --key`` can be run where the key is.
 
@@ -214,26 +218,29 @@ def retrieval_agreement(rows: list[dict], cases: list[dict]) -> dict:
     }
 
 
-def render_retrieval(result: dict) -> str:
+def render_retrieval(result: dict, by_model: bool = False) -> str:
+    who = "the second model" if by_model else "the person"
+    column = "Second model" if by_model else "Person"
+
     def share(value: float | None) -> str:
         return "not defined" if value is None else f"{value:.3f}"
 
     t = result["table"]
     return "\n".join(
         [
-            "| The person's answers against the model's labels | |",
+            f"| {who.capitalize()}'s answers against the model's labels | |",
             "|---|---|",
             f"| Cases | {result['cases']} |",
             f"| Sections judged | {result['sections']} |",
             f"| Percent agreement, by section | {share(result['agreement'])} |",
             f"| Cohen's kappa, by section | {share(result['kappa'])} |",
-            "| Cases where a section the model labelled answers, for the person "
+            f"| Cases where a section the model labelled answers, for {who} "
             f"| {result['cases_a_labelled_section_answers']} |",
-            f"| Cases where no section shown answers, for the person "
+            f"| Cases where no section shown answers, for {who} "
             f"| {result['cases_no_section_answers']} |",
             f"| Cases where the two chose the same sections | {result['cases_same_sections']} |",
             "",
-            "| Person, down; model's labels, across | yes | no |",
+            f"| {column}, down; model's labels, across | yes | no |",
             "|---|---|---|",
             f"| yes | {t['yes/yes']} | {t['yes/no']} |",
             f"| no | {t['no/yes']} | {t['no/no']} |",
@@ -242,21 +249,52 @@ def render_retrieval(result: dict) -> str:
     )
 
 
-def score(filled: Path, verdicts: list[dict], cases: list[dict]) -> str:
+def compare(one: Path, other: Path) -> str:
+    """The agreement between two filled sheets of the same kit, by kind of row."""
+    first, second = read_filled(one), read_filled(other)
+    if [r["item"] for r in first] != [r["item"] for r in second]:
+        raise LabellingError(f"{one.name} and {other.name} are not two sheets of one kit")
+    lines = [
+        f"{one.name} against {other.name}.",
+        "",
+        "| Rows | Compared | Same label | Cohen's kappa | Different |",
+        "|---|---|---|---|---|",
+    ]
+    for kind, values in ((JUDGE, VERDICTS), (RETRIEVAL, ANSWERS)):
+        pairs = [
+            (a["item"], a["label"], b["label"])
+            for a, b in zip(first, second, strict=True)
+            if a["kind"] == kind
+        ]
+        table = {(x, y): sum(1 for _, a, b in pairs if (a, b) == (x, y))
+                 for x in values for y in values}  # fmt: skip
+        same = sum(table[(x, x)] for x in values)
+        kappa = calibration.kappa(table)
+        apart = ", ".join(item for item, a, b in pairs if a != b) or "none"
+        shown = "not defined" if kappa is None else f"{kappa:.3f}"
+        lines.append(f"| {kind} | {len(pairs)} | {same} | {shown} | {apart} |")
+    return "\n".join(lines) + "\n"
+
+
+def score(filled: Path, verdicts: list[dict], cases: list[dict], model: str | None = None) -> str:
     rows = read_filled(filled)
-    person = {"labelled_by": "person", "who": f"the person who filled {filled.name}"}
+    labeller = (
+        {"labelled_by": "model", "who": model}
+        if model
+        else {"labelled_by": "person", "who": f"the person who filled {filled.name}"}
+    )
     lines = [
         f"Labels: {filled.name}, {len(rows)} rows.",
         "",
         "## The judge",
         "",
-        calibration.render(calibration.agree(judge_labels(rows), verdicts), person),
+        calibration.render(calibration.agree(judge_labels(rows), verdicts), labeller),
         "Altered rows caught: not computed here, because it needs the sheet's key; see "
         "evals/calibration/LABELLING.md.",
         "",
         "## Retrieval",
         "",
-        render_retrieval(retrieval_agreement(rows, cases)),
+        render_retrieval(retrieval_agreement(rows, cases), by_model=bool(model)),
     ]
     return "\n".join(lines)
 
@@ -309,6 +347,10 @@ def main(argv: list[str] | None = None) -> int:
     scoring.add_argument("filled", type=Path)
     scoring.add_argument("--verdicts", type=Path, required=True)
     scoring.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    scoring.add_argument("--model", help="a model filled the sheet, not a person: say which")
+    comparing = commands.add_parser("compare", help="the agreement of two filled sheets")
+    comparing.add_argument("filled", type=Path)
+    comparing.add_argument("other", type=Path)
     copying = commands.add_parser("to-sheet", help="copy the judge labels into the sheet")
     copying.add_argument("filled", type=Path)
     copying.add_argument("--sheet", type=Path, default=DEFAULT_SHEET)
@@ -341,7 +383,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "score":
             verdicts = json.loads(args.verdicts.read_text(encoding="utf-8"))["verdicts"]
             cases = retrieval.load_cases(args.cases)
-            sys.stdout.write(score(args.filled, verdicts, cases))
+            sys.stdout.write(score(args.filled, verdicts, cases, args.model))
+            return 0
+        if args.command == "compare":
+            sys.stdout.write(compare(args.filled, args.other))
             return 0
         n = to_sheet(args.filled, args.sheet, args.who)
         said = calibration.labels_file(args.sheet).name

@@ -1,8 +1,9 @@
 # Labelling: the judge's sheet and twenty retrieval cases
 
-No person has labelled anything in this repository yet. The labels in
+No person has labelled anything in this repository. The labels in
 [`sheet.csv`](sheet.csv) and in [`../rag_cases.jsonl`](../rag_cases.jsonl) were written by a
-model. This guide is for the person who labels them. It takes about an hour: a minute or two
+model. On 2026-12-23 the owner decided not to label, and two more models filled this kit
+([report](2026-12-23_second-model-labels.md)); that does not make it a person's. This guide is for the person who labels them. It takes about an hour: a minute or two
 per row, and there are about a hundred rows.
 
 The kit is one CSV. Nothing in it says what the model labelled: not which judge rows were
@@ -83,6 +84,10 @@ The report has two parts:
 
 These are the figures `docs/EVALS.md` reports, each with the file it comes from (GOAL.md,
 criterion 2).
+
+When a model filled the sheet, add `--model "<which one>"`: the report then opens with NOT A
+HUMAN CALIBRATION. `python -m evalkit.labelling compare ONE OTHER` gives the agreement between
+two filled sheets.
 
 ## 5. Altered rows caught: on your server only
 

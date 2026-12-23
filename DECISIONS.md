@@ -1337,6 +1337,26 @@ the review and the tests as the only barrier.
 **Revisit when.** A change merged this way has to be reverted, or a month's budget runs out
 before the month does.
 
+## 31. No person will label, and the reports keep saying so
+
+**Decision.** Asked on 2026-12-23 for the hour of labelling that criterion 2 of `GOAL.md`
+needs, the owner decided not to do it and to have it done without a person. Two models filled
+the kit of `evals/calibration/LABELLING.md`, each alone and without seeing the labels already
+there. `sheet.labels.json` keeps saying `model`, and every report keeps the sentence that it is
+not a human calibration.
+
+**Alternative.** Copying the new labels into the sheet as if they were a person's, which would
+close the criterion on paper.
+
+**Why.** What a second reading by a model can find, it found: one row of the judge's sheet
+worth reading twice, and 11 sections that answer a question and were not labelled.
+
+**Tradeoff.** The three labellers and the judge are models of one family and can share a blind
+spot. How the judge agrees with a person stays unknown, so its verdicts stay out of the
+results.
+
+**Revisit when.** A person who is not the owner can label the sheet.
+
 ## Agent corrections
 
 Things an agent got wrong and I had to redirect, one line each, with where it was fixed.
