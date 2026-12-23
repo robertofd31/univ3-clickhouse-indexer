@@ -675,7 +675,7 @@ would build it.
 
 **Status on 2026-10-11:** two of the first nine are partly built, and the other seven are
 not started. CI exists: a workflow runs lint, the tests, `make demo` and the read-only user's
-tests on every pull request (item 7; there is still no orchestrator). The read-only user is
+tests on every pull request (item 7). The read-only user is
 defined and is in force in CI and in the demo and, since 2026-12-22, in the real server (item 8). The second
 week went into depth on the data: more days up to the finalized block, round trips
 ([docs/ROUND_TRIPS.md](docs/ROUND_TRIPS.md)), the gap between two fee tiers

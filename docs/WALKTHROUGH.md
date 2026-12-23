@@ -115,8 +115,8 @@ in a line, `fetch_day`, `load_swaps`, `check_day`, `dbt_run`, `dbt_test`, `recon
 write nothing to the database); one run at a time, because every day appends to one landing zone; at
 00:30 UTC, after the day's last block is finalized; two retries, and after the last one a
 comment on an issue. Why Airflow, and why this version, is
-[DECISIONS.md](../DECISIONS.md) 25. The DAG has not run on a server yet
-([README.md, Limitations](../README.md#limitations)).
+[DECISIONS.md](../DECISIONS.md) 25. It runs on the real server since
+2026-12-23 ([first run](evidence/2026-12-23/README.md)).
 
 ## 10. The project overview (1 minute)
 

@@ -12,7 +12,9 @@ which read the raw table and write nothing to the database. Airflow adds the ord
 schedule, the retries and a place to see what happened.
 Why Airflow, why version 3 and why a compose file of its own: [DECISIONS.md #25](../DECISIONS.md).
 
-**Not tried by the agent that wrote it.** It had no Docker, so `docker compose up` has not run.
+**Not tried by the agent that wrote it.** It had no Docker, so `docker compose up` had not run
+then. It runs on the real server since 2026-12-23
+([first run](../docs/evidence/2026-12-23/README.md)).
 What was run: the DAG loaded by Airflow 3.3.2's `DagBag` (`tests/test_airflow_dag.py`; 9 passed in the pull request's own check on 2026-12-07)
 and the tests of `--date` on a scripted chain.
 

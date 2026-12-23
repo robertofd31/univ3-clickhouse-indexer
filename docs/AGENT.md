@@ -13,6 +13,9 @@ key on this server, and the real server has no read-only user
 tests that drive it with a scripted model. How well a real model follows the prompt is not
 known yet.
 
+**Since then:** real models have answered the evaluation questions ([EVALS.md](EVALS.md)), and
+the real server has the read-only user since 2026-12-22. The agent has not been run there.
+
 ## Running it
 
 ```sh

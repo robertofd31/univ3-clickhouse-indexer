@@ -1316,7 +1316,8 @@ owner, and the work stood still for weeks at a time. He wants it to go on withou
   without him, on evidence in the repository. The reason is written in the task, or here
   when it changes how the project works, and says that it was delegated.
 - **What stays his:** `GOAL.md`, `AGENTS.md`, the workflows, table schemas, new
-  dependencies, `pools.yml`, keys, the real server, and any label that must be a person's.
+  dependencies, `pools.yml`, keys, the real server (what is installed there without the owner:
+  the note of 2026-12-23 below), and any label that must be a person's.
 
 **Why.** What protected `main` in practice was the review and the tests, not the click. The
 click cost weeks, and it was given without reading more than the review had.
@@ -1330,7 +1331,7 @@ up and changing its containers, tables, pools or keys stay with the owner. What 
 installed there without the owner, by automation that checks the new version loads and puts the
 previous one back when it does not. A change to the compose files, the Dockerfile,
 `clickhouse/`, `pools.yml` or the table definitions is not installed that way: it waits for
-the owner. The tradeoff is that merged code runs next to the key of the node within minutes, with
+the owner. The tradeoff is that merged code runs next to the key of the node, usually within minutes, with
 the review and the tests as the only barrier.
 
 **Revisit when.** A change merged this way has to be reverted, or a month's budget runs out

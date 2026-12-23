@@ -125,8 +125,9 @@ mount it, the file holds no password, and `max_result_rows` is at least 10,000.
 
 That floor is not arbitrary. clickhouse-connect reads `system.settings` while connecting,
 1,550 rows on 26.3.33.24, and the limit throws: at 1,000 the client cannot connect at all.
-10,000 also covers the largest mart (`fct_round_trip_legs`, 9,549 rows on 2026-10-10); a
-mart that outgrows the limit can still be queried, but not fetched whole.
+10,000 also covered the largest mart on 2026-10-10 (`fct_round_trip_legs`, 9,549 rows). On the
+real server it has outgrown the limit since (28,546 rows on 2026-12-23): it can still be
+queried, but not fetched whole.
 
 ## Results
 

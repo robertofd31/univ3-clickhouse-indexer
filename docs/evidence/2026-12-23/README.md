@@ -28,7 +28,8 @@ started when the DAG was turned on that morning, not at 00:30 UTC.
 | wstETH/USDC 0.05% | 119 |
 | wstETH/USDC 0.3% | 105 |
 
-`make reconcile` in that run: the internal comparison is exact, 0 differences. Against the
+`make reconcile` in that run ([real_server_reconciliation.md](real_server_reconciliation.md),
+[real_server_reconciliation.csv](real_server_reconciliation.csv)): the internal comparison is exact, 0 differences. Against the
 external source, 535 pool-days compared and 49 beyond both thresholds. The days after
 2026-09-25 among them have not been looked into:
 [RECONCILIATION_FINDINGS.md](../../RECONCILIATION_FINDINGS.md) covers the earlier ones.

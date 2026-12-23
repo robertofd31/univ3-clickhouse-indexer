@@ -4,7 +4,7 @@ What changed, by date. The why of each decision is in [DECISIONS.md](DECISIONS.m
 found is in [docs/RECONCILIATION_FINDINGS.md](docs/RECONCILIATION_FINDINGS.md). Figures quoted
 here are the ones of that day's run.
 
-## 2026-12-23: the real server runs by itself
+## 2026-12-23: the real server's first daily run
 
 - **A new server.** ClickHouse and Airflow on a new machine, with the swaps fetched again from
   the node: 3,470,179 up to 2026-12-21, and exactly the 1,240,618 published up to block
