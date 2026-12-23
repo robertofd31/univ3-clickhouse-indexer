@@ -2,6 +2,9 @@
 -- sql/reconciliation/16_evidence_round_trips.sql finds in the RAW table: recomputed here
 -- from source('raw', 'raw_swaps'), not from stg_swaps, so a stale mart or a broken model
 -- both show. The non-stable leg is picked from the seed with the same rule as stg_swaps.
+-- The mart narrows the swaps before joining them; this does not, so that a mistake there
+-- shows. The join of the whole table with itself does not fit in the server's memory
+-- (DECISIONS.md #6), hence grace_hash, which splits it into buckets and spills them to disk.
 -- Rows returned = legs in one set and not in the other.
 
 {% set stables = "'" ~ var('stablecoin_symbols') | join("', '") ~ "'" %}
@@ -31,6 +34,7 @@ pairs as (
     where b.log_index > a.log_index
       and sign(a.other_raw) != sign(b.other_raw)
       and abs(toFloat64(a.other_raw + b.other_raw)) <= 0.1 * toFloat64(abs(a.other_raw))
+    settings join_algorithm = 'grace_hash', grace_hash_join_initial_buckets = 16
 
 ),
 

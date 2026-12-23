@@ -19,6 +19,13 @@
   listed ONCE, with how many pairs it opens and how many it closes, so a volume summed from
   this table counts every swap once. dbt/tests/assert_round_trip_legs_match_their_definition
   recomputes the legs from the raw table and fails on any difference.
+
+  Memory. ClickHouse holds the right-hand side of a join in memory, so joining every swap
+  with every swap grows with the table and went over the server's 2.70 GiB (DECISIONS.md #6)
+  at 3.5 million swaps. `repeated` keeps only the swaps that share pool, block and sender with
+  another one, the only ones that can form a pair, and the last join has the legs, not the
+  swaps, on its right. The filter groups by a hash to keep its keys small: a collision lets
+  an extra swap through to the join, which compares the real columns, and never drops one.
 #}
 
 {{ config(
@@ -45,6 +52,19 @@ with swaps as (
 
 ),
 
+repeated as (
+
+    select pool_address, block_number, log_index, tx_hash, sender, other_raw
+    from swaps
+    where cityHash64(pool_address, block_number, sender) in (
+        select cityHash64(pool_address, block_number, sender) as swap_group
+        from swaps
+        group by swap_group
+        having count() > 1
+    )
+
+),
+
 pairs as (
 
     select
@@ -53,8 +73,8 @@ pairs as (
         a.log_index                     as first_log_index,
         b.log_index                     as second_log_index,
         a.tx_hash = b.tx_hash           as same_transaction
-    from swaps as a
-    inner join swaps as b
+    from repeated as a
+    inner join repeated as b
         on  b.pool_address = a.pool_address
         and b.block_number = a.block_number
         and b.sender       = a.sender
@@ -98,8 +118,8 @@ select
     l.pairs_closed                      as pairs_closed,
     l.in_a_one_transaction_pair         as in_a_one_transaction_pair,
     s.volume_usd                        as volume_usd
-from legs as l
-inner join swaps as s
+from swaps as s
+inner join legs as l
     on  s.pool_address = l.pool_address
     and s.block_number = l.block_number
     and s.log_index    = l.log_index
