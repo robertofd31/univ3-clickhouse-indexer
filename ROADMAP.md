@@ -614,5 +614,5 @@ bottom.
   overwrites them.
 - **Done when.** `docs/evidence/<date>/daily_runs.md` has one row per day: the day, when its run
   finished, the swaps per pool, the result of the internal comparison and the pool-days
-  compared and flagged. It says what the seven runs show and what they do not, and a day that
-  was loaded late is not counted.
+  compared and flagged. It says what the seven runs show and what they do not, and a day whose
+  run finished later than the next UTC day is not counted.
