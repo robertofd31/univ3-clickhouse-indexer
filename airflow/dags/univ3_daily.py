@@ -49,10 +49,14 @@ with DAG(
     # One run at a time: every run appends to the same landing zone, which has to stay one
     # range without gaps (landing.check_coverage), so two days must not be fetched together.
     max_active_runs=1,
+    # A run that hangs would block every later day (max_active_runs=1) without ever failing.
+    # A day takes about four minutes; three tries of one task, each up to its own limit, fit.
+    dagrun_timeout=dt.timedelta(hours=4),
     # After the last try, a comment on the "Pipeline alerts" issue (pipeline_alert.py).
     default_args={
         "retries": 2,
         "retry_delay": dt.timedelta(minutes=5),
+        "execution_timeout": dt.timedelta(hours=1),
         "on_failure_callback": pipeline_alert.on_failure,
     },
     tags=["univ3"],
