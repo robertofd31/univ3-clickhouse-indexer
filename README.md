@@ -401,6 +401,7 @@ uv downloads Python 3.12 by itself.
 | Sanity queries, report in `reports/sanity.md` | `make sanity` | no |
 | dbt: seed, staging, marts, tests | `make dbt-build` | no |
 | Show that every dbt test can fail (breaks data in throw-away databases) | `make dbt-prove` | no |
+| Check how old `raw_swaps` is (dbt source freshness; run by hand, not from the DAG) | `PYTHONPATH=src uv run --group dbt python scripts/run_dbt.py source freshness` | no |
 | Daily volume from the external source | `make fetch-external` | no (public API) |
 | Hourly candles, to see in which hours a day differs (optional) | `make fetch-external-hourly` | no (public API) |
 | Reconcile, reports in `reports/` | `make reconcile` | no |
@@ -419,6 +420,13 @@ exit code reflects the internal check only. `make load` reads the landing zone f
 data directory the backfill writes to; when the two run as different users, pass
 `LANDING=/path/to/landing`. Without a Nansen key nothing breaks: the aggregate table is
 created empty and its mart builds with no rows.
+
+`PYTHONPATH=src uv run --group dbt python scripts/run_dbt.py source freshness` checks
+`max(block_timestamp)` in `raw_swaps` against the clock (thresholds in
+`dbt/models/staging/sources.yml`: warn after 26 hours, error after 50 hours, following
+`univ3_daily`'s 00:30 UTC daily schedule). On today's data it reports an error because the
+tables still end on 2026-09-25 and no new day is being added; it is run by hand and is not
+part of the DAG, which checks each loaded day against itself instead.
 
 `make test` needs neither the network nor a key. Tests that need ClickHouse skip with an
 explicit reason when the server is not reachable.
