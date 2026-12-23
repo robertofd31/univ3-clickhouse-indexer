@@ -1310,8 +1310,9 @@ owner, and the work stood still for weeks at a time. He wants it to go on withou
   its author has read the exact change and the checks are green, the paid regression check
   included when it starts. One that touches a file of the list below waits for him.
 - **Paid runs.** They can be started and approved without him, for a reviewed change or a
-  rule already written down, up to **40 USD a calendar month** in all. Over that, he is
-  asked. The runs of 2026-12-22 had a budget of their own.
+  rule already written down, up to **25 USD a calendar month** in all (40 until 2026-12-23,
+  when the owner lowered it). Over that, he is asked. The runs of 2026-12-22 had a budget of
+  their own.
 - **Technical decisions.** A task tagged `needs-decision` or `proposed` can be decided
   without him, on evidence in the repository. The reason is written in the task, or here
   when it changes how the project works, and says that it was delegated.
