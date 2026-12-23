@@ -616,16 +616,16 @@ behind it, is [docs/RECONCILIATION_FINDINGS.md](docs/RECONCILIATION_FINDINGS.md)
 | [1](docs/RECONCILIATION_FINDINGS.md#1-the-pipeline-agrees-with-itself-exactly--explained) | `raw_swaps` and the materialized view agree exactly: 0 differences on the 128 pool-days of that run, and on the 188 of the current one | EXPLAINED |
 | [2](docs/RECONCILIATION_FINDINGS.md#2-partial-days-and-open-candles--explained) | Partial days (-22% to -35% on 2026-08-20) and a candle compared while still open (-2.14%, then -0.55%). Only whole, closed days are compared, and the excluded ones are listed with their reason | EXPLAINED |
 | [3](docs/RECONCILIATION_FINDINGS.md#3-the-day-boundary-is-not-the-cause--explained-a-negative-result) | The day boundary is not the cause: the distance is smallest at a shift of 0 h in all four pools; one hour either way gives 1.8% to 13% in three of them | EXPLAINED |
-| [4](docs/RECONCILIATION_FINDINGS.md#4-which-leg-is-valued-does-not-matter-in-the-liquid-pools--explained) | Which leg is valued changes the liquid pools by -0.004% and +0.02%. It does not test whether USDC was worth 1 USD | EXPLAINED |
+| [4](docs/RECONCILIATION_FINDINGS.md#4-which-leg-is-valued-does-not-matter-in-the-liquid-pools--explained) | Which leg is valued changes the liquid pools by -0.004% and +0.02%. It does not test whether USDC was worth 1 USD; on 2026-10-29 the source had it as low as 0.813 | EXPLAINED |
 | [5](docs/RECONCILIATION_FINDINGS.md#5-in-the-liquid-pools-the-30-day-totals-agree-and-the-daily-noise-is-centred--explained) | Liquid pools: 30-day totals at +0.10% and +0.24%; daily noise 15 up / 15 down in one, 19 / 11 in the other | EXPLAINED |
 | [6](docs/RECONCILIATION_FINDINGS.md#6-2026-08-27-two-pools-of-the-same-pair-off-in-opposite-directions--partly-explained) | 2026-08-27: the two USDC/WETH pools at -1.65% and +1.35%, the pair at +0.16%. Not a misattribution: the two differences sit in different hours, and one of them is unexplained | PARTLY EXPLAINED |
-| [7](docs/RECONCILIATION_FINDINGS.md#7-round-trips-inside-one-block-valued-differently--partly-explained) | Same-block round trips valued differently: brings 6 of 10 hold-out days beyond 1% inside, but its pre-registered correlation falls from +0.72 to +0.05; a placebo brings 0 of 24; the largest gap is not explained by it | PARTLY EXPLAINED |
+| [7](docs/RECONCILIATION_FINDINGS.md#7-round-trips-inside-one-block-valued-differently--partly-explained) | Same-block round trips valued differently: brings 6 of 10 hold-out days beyond 1% inside, but its pre-registered correlation falls from +0.72 to +0.05; a placebo brings 0 of 24; the largest gap is not explained by it. Second hold-out, three months: 52 of 66 brought inside, correlation +0.32, mixed by its own rule | PARTLY EXPLAINED |
 | [8](docs/RECONCILIATION_FINDINGS.md#8-2026-08-29-three-pools-high-on-a-quiet-saturday--partly-explained) | 2026-08-29: three pools high on a quiet Saturday. Not one effect: one pool is covered by finding 7, one is 18 USD, one stays at +1.44% | PARTLY EXPLAINED |
 | [9](docs/RECONCILIATION_FINDINGS.md#9-days-on-which-the-source-reports-more-than-the-chain--partly-explained) | Days on which the source reports more than the chain (-2.04%, -1.27%): +0.02% and -0.02% under the valuation reading, 85% of each in one hour. The source publishes no methodology | PARTLY EXPLAINED |
 | [10](docs/RECONCILIATION_FINDINGS.md#10-in-thin-pools-a-percentage-alone-does-not-discriminate--explained) | In thin pools a percentage does not discriminate: one 617 USD swap is 44% of a day. Flagging needs 1% and 1,000 USD | EXPLAINED |
 
-Still open: eight pool-days (four found in sample, four in the hold-out), most of them
-located to one to three hours, listed at the end of the draft.
+Still open: seven pool-days, most of them located to one to three hours, listed at the end of
+the draft.
 
 ## Limitations
 
@@ -648,7 +648,9 @@ located to one to three hours, listed at the end of the draft.
 - **A stablecoin is taken at exactly 1 USD**, and a pool without one gets `volume_usd = NULL`.
   Nothing in the pipeline checks the first assumption, although the external source's
   `close_usd` for USDC/WETH 0.01% is a USDC price and is stored (0.9990 to 1.0008 over the
-  window): it is never read.
+  window): it is never read. On 2026-10-29, after the window, that source had USDC as low as
+  0.813 USD, and our volume for the day is too high by about 21 million USD if it is right
+  ([findings](docs/RECONCILIATION_FINDINGS.md#4-which-leg-is-valued-does-not-matter-in-the-liquid-pools--explained)).
 - **One external source, with no published methodology.** Finding 7 is a reading that fits the
   numbers, not a fact about GeckoTerminal.
 - **Batch backfill.** No continuous ingestion. The daily Airflow DAG runs on the real

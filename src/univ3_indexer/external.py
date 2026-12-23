@@ -97,8 +97,11 @@ class GeckoTerminalClient:
         """The response body, untouched, for one pool of pools.yml."""
         return self.ohlcv_raw(pool, "day", limit)
 
-    def ohlcv_raw(self, pool: str, timeframe: str, limit: int = MAX_LIMIT) -> str:
-        """Daily or hourly candles, newest first, for one pool of pools.yml."""
+    def ohlcv_raw(
+        self, pool: str, timeframe: str, limit: int = MAX_LIMIT, before_timestamp: int | None = None
+    ) -> str:
+        """Daily or hourly candles, newest first, for one pool of pools.yml. With
+        ``before_timestamp`` (seconds), the ones before it."""
         if timeframe not in TIMEFRAMES:
             raise ValueError(f"timeframe must be one of {TIMEFRAMES}")
         key = normalize(pool)
@@ -108,6 +111,8 @@ class GeckoTerminalClient:
             raise ValueError(f"limit must be between 1 and {MAX_LIMIT}")
         url = f"{BASE_URL}/networks/{NETWORK}/pools/{key}/ohlcv/{timeframe}"
         params = {"aggregate": 1, "limit": limit, "currency": "usd"}
+        if before_timestamp is not None:
+            params["before_timestamp"] = before_timestamp
         problem = "no attempt made"
         for attempt in range(1, self._max_attempts + 1):
             self._pace()

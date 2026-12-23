@@ -20,6 +20,10 @@ On 2026-09-25 five more days were added, up to the node's finalized block (1,240
 changed, on our side or on the source's. The findings below are not rewritten: what the new
 run adds is marked with its date.
 
+On 2026-12-23 the first run on the real server (up to 2026-12-22; 535 pool-days compared, 49
+flagged, 18 of them the ones above) was used for a second out-of-sample test of finding 7, and
+the days that stayed open were read hour by hour. What that adds is marked with its date too.
+
 Each finding carries one of three states. **EXPLAINED**: the cause was measured and the
 difference goes away when it is removed. **PARTLY EXPLAINED**: a cause fits the numbers but
 either does not cover all of the difference or rests on something the source does not
@@ -65,6 +69,15 @@ was worth 1 USD: both valuations end up in USDC. An outside USDC price does exis
 data and is not used: for USDC/WETH 0.01% the source's daily close is the price of USDC, and
 it stayed between 0.9990 and 1.0008, both over the 30 days compared then and over the 41
 compared on 2026-09-21 (`close_usd` in `external_daily_volume`).
+
+**A day on which it was not (2026-12-23).** On 2026-10-29 the source's own price of USDC fell to
+0.813 USD, and the hour of 20:00 UTC closed at 0.855. All four pools are flagged that day. Hour
+by hour ([open hours §1](evidence/2026-12-23/open_hours.md#1-the-sources-hour-divided-by-ours-and-the-sources-price-of-usdc)) the
+source has the same volume as this pipeline until 19:00, 87% to 91% of it at 20:00, 86% to 94%
+at 21:00 and 99% at 22:00. That is what taking USDC at exactly 1 USD would do: our figure for
+that day is too high, by about 21 million USD over the four pools if the source's price is right.
+The price is the source's own, so this shows that the two agree with each other, not what USDC
+was worth. The pipeline is not changed: it still values USDC at 1 USD.
 
 ### 5. In the liquid pools the 30-day totals agree and the daily noise is centred — EXPLAINED
 
@@ -171,6 +184,41 @@ the first three positions of their block hold 48.1 M of the hour's 72.7 M USD. W
 show is where the difference comes from: the case stays open, and a second source with
 per-swap rows is still what would settle it.
 
+**A second hold-out, three months long (2026-12-23).** The rule was
+[written down and committed](H2_PREREGISTRATION_2.md) before any adjusted figure of these days
+was computed ([results](evidence/2026-12-23/h2_second_hold_out.md)): 352 pool-days, 66 beyond 1%.
+
+| Fixed beforehand | Asked | Got | |
+|---|---|---|---|
+| A. Days beyond 1% brought inside | at least half | 52 of 66 | holds |
+| B. Days inside 1% pushed out | at most 1 in 10 | 1 of 286 | holds |
+| C. Pearson's r | at least +0.40 | +0.32 | **fails** |
+| D. Placebo, median days brought inside | at most 13 | 0 | holds |
+
+By that rule the result is **mixed**, not supported. Flagged pool-days go from 31 to 9.
+
+**What the source seems to leave out (2026-12-23, exploratory).** This was looked for after
+seeing which days stayed open, so it is a reading and not a test. One rule was applied to every
+one of them: take the hour that differs most, and in it the largest same-block round trip,
+whatever it explains
+([open hours §2](evidence/2026-12-23/open_hours.md#2-the-largest-round-trip-of-the-hour-that-differs-most)). In
+USDC/WETH 0.01%, with displaced swaps valued as above:
+
+| Day | Whole day | Without that one round trip |
+|---|---|---|
+| 2026-08-11 | +1.92% | +0.11% |
+| 2026-09-11 | +1.33% | +0.04% |
+| 2026-11-25 | +8.10% | +0.02% |
+| 2026-12-10 | +11.90% | -0.05% |
+| 2026-12-18 | +1.93% | +0.05% |
+| 2026-12-19 | +11.30% | -0.01% |
+| 2026-09-03 | +1.61% | +1.31% |
+
+On six of the seven the difference is the size of one round trip, both legs, as if the source had
+not counted it. It does count others: leaving out every displaced swap was refuted above. Why it
+would miss these is not known. On 2026-08-17 in wstETH/USDC 0.05% the same rule takes a difference of
+857 USD in the hour to 10. It explains none of the four days of USDC/WETH 0.05%.
+
 ### 8. 2026-08-29: three pools high on a quiet Saturday — PARTLY EXPLAINED
 
 Three of four pools are above the source (+1.80%, +1.34%, +1.44%) on the third quietest day
@@ -204,13 +252,15 @@ apart ([DECISIONS.md #16](../DECISIONS.md#16-a-pool-day-is-flagged-beyond-1-and-
 
 ## What is still open
 
+Updated on 2026-12-23. A day is out of this list when a reading brings it inside 1%, and none of
+the readings is confirmed by the source.
+
 | Pool-day | Difference | What is known |
 |---|---|---|
 | USDC/WETH 0.05%, 2026-08-27 | +1.35%, +1,112,611 USD | One hour (00h, +1,105,947 USD); no displaced swap; UNEXPLAINED |
 | USDC/WETH 0.05%, 2026-08-29 | +1.44%, +368,871 USD | Two hours (14h, 15h); no displaced swap; UNEXPLAINED |
-| USDC/WETH 0.01%, 2026-09-03 | +1.59%, +710,478 USD | One hour (17h, +631,096 USD); unchanged by the valuation reading; UNEXPLAINED |
-| USDC/WETH 0.01%, 2026-09-11 | +3.14%, +1,615,421 USD | Comes to +1.35% under the valuation reading; the rest UNEXPLAINED |
+| USDC/WETH 0.01%, 2026-09-03 | +1.59%, +710,478 USD | One hour (17h, +631,096 USD); +1.31% without its largest round trip; UNEXPLAINED |
 | USDC/WETH 0.05%, 2026-08-19 (hold-out) | +2.63%, +7,766,114 USD | 82% in one hour (15h); 7 displaced swaps; unchanged by revaluation; 2026-09-25: its 820 receipts rule out netting inside a transaction (3,270 USD); UNEXPLAINED |
 | USDC/WETH 0.05%, 2026-08-20 (hold-out, secondary) | +1.07%, +1,273,956 USD | No displaced swap; UNEXPLAINED |
-| USDC/WETH 0.01%, 2026-08-11 (hold-out) | +1.31%, +396,150 USD | Made worse by revaluation (+1.93%); UNEXPLAINED |
-| wstETH/USDC 0.05%, 2026-08-17 (hold-out) | +121.53%, +812 USD | Below the absolute threshold; unchanged by revaluation; UNEXPLAINED |
+| wstETH/USDC 0.05%, 2026-08-17 (hold-out) | +121.53%, +812 USD | Below the absolute threshold; one round trip of 847 USD is 857 USD of it; still +1.67%, a few USD |
+| USDC/WETH 0.05%, 2026-12-04 | -1.29%, -2,324,919 USD | 22h and 23h; the source's price of USDC reached 1.08 USD, but its volume is 4.4% and 3.4% above ours there and 2.0% in USDC/WETH 0.01%, so the price alone does not account for it; PARTLY EXPLAINED |
