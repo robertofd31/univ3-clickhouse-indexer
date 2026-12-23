@@ -9,7 +9,7 @@ import json
 import pytest
 
 from univ3_indexer import clickhouse as ch
-from univ3_indexer import external, loader, reconcile
+from univ3_indexer import config, external, loader, reconcile
 from univ3_indexer.pools import load_pools
 
 from .test_external import FakeResponse, FakeSession, client
@@ -246,3 +246,25 @@ def test_the_protocol_constants_are_the_preregistered_ones():
     assert h2_check.PLACEBO_SEEDS == list(range(1, 21))
     assert reconcile.DISPLACEMENT_TICKS == 100
     assert (reconcile.DEFAULT_THRESHOLD, reconcile.DEFAULT_ABS_THRESHOLD) == (0.01, 1000.0)
+
+
+def test_the_second_hold_out_is_the_one_registered_and_its_rule_is_applied_as_written():
+    from univ3_indexer import h2_check
+
+    text = (config.REPO_ROOT / "docs" / "H2_PREREGISTRATION_2.md").read_text(encoding="utf-8")
+    first, last = h2_check.SECOND_HOLD_OUT
+    assert f"{first} to {last}" in text
+    good = {"positive": 6, "negative": 4, "fixed_positive": 3, "fixed_negative": 2,
+            "inside": 100, "broken": 10, "pearson": 0.40}  # fmt: skip
+    assert h2_check.verdict(good, [1, 1, 1])[1] == "SUPPORTED"
+    assert h2_check.verdict(good | {"broken": 11}, [1])[1] == "MIXED"
+    assert h2_check.verdict(good | {"pearson": None}, [1])[1] == "MIXED"
+    assert h2_check.verdict(good | {"fixed_positive": 1}, [0])[1] == "WEAKENED"
+    assert h2_check.verdict(good, [2])[1] == "WEAKENED"
+
+
+def test_one_query_per_pool_gives_the_same_adjustments(clickhouse, database):
+    from univ3_indexer import h2_check
+
+    together = h2_check.adjustments(clickhouse, database, parameters(), seed=1)
+    assert h2_check.adjustments_by_pool(clickhouse, database, parameters(), seed=1) == together

@@ -9,6 +9,10 @@ threshold and both reconciliation thresholds were chosen while looking at those 
 An independent review pointed out that this proves little. This module is the answer, and
 its protocol was committed BEFORE the hold-out data was fetched: docs/H2_PREREGISTRATION.md.
 
+    PYTHONPATH=src uv run python -m univ3_indexer.h2_check --second -> reports/h2_second_hold_out.md
+
+The second hold-out, three later months, has its own protocol: docs/H2_PREREGISTRATION_2.md.
+
 Nothing here is tunable from the command line on purpose. The constants are the ones of
 reconcile.py; the hold-out window and the seeds are fixed below.
 """
@@ -28,8 +32,10 @@ from univ3_indexer.pools import load_pools
 IN_SAMPLE = (datetime.date(2026, 8, 21), datetime.date(2026, 9, 19))
 HOLD_OUT = (datetime.date(2026, 8, 10), datetime.date(2026, 8, 19))
 SECONDARY = (datetime.date(2026, 8, 20), datetime.date(2026, 8, 20))  # partial until now
+SECOND_HOLD_OUT = (datetime.date(2026, 9, 25), datetime.date(2026, 12, 22))
 PLACEBO_SEEDS = list(range(1, 21))
 REPORT = reconcile.REPORTS / "h2_out_of_sample.md"
+SECOND_REPORT = reconcile.REPORTS / "h2_second_hold_out.md"
 
 
 def adjustments(client, database: str, parameters: dict, seed: int) -> dict:
@@ -37,6 +43,16 @@ def adjustments(client, database: str, parameters: dict, seed: int) -> dict:
     rows = reconcile._rows(client, database, "18_evidence_revaluation_placebo.sql",
                            {**stable, "ticks": reconcile.DISPLACEMENT_TICKS, "seed": seed})  # fmt: skip
     return {(r["pool_address"], r["day"]): r for r in rows}
+
+
+def adjustments_by_pool(client, database: str, parameters: dict, seed: int) -> dict:
+    """The same rows as adjustments(), one query per pool: every window of the SQL is
+    partitioned by pool, and three more months in one query need more memory than there is."""
+    out = {}
+    stable = {k: v for k, v in parameters.items() if k.startswith("stable_")}
+    for n in range(len(stable["stable_pools"])):
+        out |= adjustments(client, database, {k: [v[n]] for k, v in stable.items()}, seed)
+    return out
 
 
 def window(result: reconcile.Result, first: datetime.date, last: datetime.date) -> reconcile.Result:
@@ -139,15 +155,75 @@ def render(client, database: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def verdict(primary: dict, placebo_fixed: list[int]) -> tuple[dict[str, bool], str]:
+    """The rule of docs/H2_PREREGISTRATION_2.md, applied to the primary adjustment."""
+    beyond = primary["positive"] + primary["negative"]
+    fixed = primary["fixed_positive"] + primary["fixed_negative"]
+    holds = {
+        "A": fixed >= beyond / 2,
+        "B": primary["broken"] <= primary["inside"] / 10,
+        "C": primary["pearson"] is not None and primary["pearson"] >= 0.40,
+        "D": statistics.median(placebo_fixed) <= fixed / 4,
+    }
+    if all(holds.values()):
+        return holds, "SUPPORTED"
+    return holds, "WEAKENED" if fixed < beyond / 3 or not holds["D"] else "MIXED"
+
+
+def render_second(client, database: str) -> str:
+    pools = load_pools()
+    parameters = reconcile.stable_leg_parameters(pools, reconcile.stablecoin_symbols())
+    full = reconcile.run(client, database, pools=pools)
+    held = window(full, *SECOND_HOLD_OUT)
+    base = adjustments_by_pool(client, database, parameters, PLACEBO_SEEDS[0])
+    primary = evaluate(held, base, "delta_displaced")
+    out = ["# H2, second hold-out", "",
+           "Protocol committed before these figures were computed: docs/H2_PREREGISTRATION_2.md.", "",
+           f"Pool-days from {SECOND_HOLD_OUT[0]} to {SECOND_HOLD_OUT[1]}.", "",
+           "## 1. The adjustment", "", *HEAD,
+           _line("Revalue displaced swaps only (primary)", primary),
+           _line("Revalue every swap", evaluate(held, base, "delta_all"))]  # fmt: skip
+    fixed, broken = [], []
+    for seed in PLACEBO_SEEDS:
+        rows = base if seed == PLACEBO_SEEDS[0] else adjustments_by_pool(client, database, parameters, seed)  # fmt: skip
+        e = evaluate(held, rows, "delta_placebo")
+        fixed.append(e["fixed_positive"] + e["fixed_negative"])
+        broken.append(e["broken"])
+    out += ["", f"Placebo over {len(PLACEBO_SEEDS)} seeds: pool-days fixed min {min(fixed)}, median "
+            f"{statistics.median(fixed):g}, max {max(fixed)}; broken min {min(broken)}, median "
+            f"{statistics.median(broken):g}, max {max(broken)}.", "", "## 2. The rule", ""]  # fmt: skip
+    holds, said = verdict(primary, fixed)
+    out += [f"- {name}: {'holds' if ok else 'fails'}" for name, ok in holds.items()]
+    out += ["", f"**{said}**", "", "## 3. Per pool, displaced swaps only", "", *HEAD]
+    for pool in sorted({r["pool_address"] for r in held.external}):
+        only = reconcile.Result(internal=[], external=[r for r in held.external if r["pool_address"] == pool],
+                                threshold=held.threshold, labels=held.labels, abs_threshold=held.abs_threshold,
+                                complete_days_only=held.complete_days_only)  # fmt: skip
+        out.append(_line(full.labels.get(pool, pool), evaluate(only, base, "delta_displaced")))
+    out += ["", "## 4. The pool-days beyond both thresholds, one by one", "",
+            "| pool | date | rel diff | abs diff USD | displaced swaps | rel diff, displaced only | "
+            "inside 1% after |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    for r in sorted(held.over_threshold, key=lambda r: (r["pool_address"], r["date"])):
+        d = base[(r["pool_address"], r["date"])]
+        ext = r["external_volume_usd"]
+        after = (d["volume_usd"] + d["delta_displaced"] - ext) / ext
+        out.append(f"| {full.labels.get(r['pool_address'], '')} | {r['date']} | {reconcile._pct(r['rel_diff'])} | "
+                   f"{reconcile._usd(r['abs_diff_usd'])} | {d['displaced_swaps']} | {reconcile._pct(after)} | "
+                   f"{'yes' if abs(after) <= full.threshold else 'no'} |")  # fmt: skip
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m univ3_indexer.h2_check")
     parser.add_argument("--database", help="default: CLICKHOUSE_DB")
-    parser.add_argument("--out", type=Path, default=REPORT)
+    parser.add_argument("--second", action="store_true", help="the second hold-out")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     database = args.database or config.load_clickhouse_config().database
-    text = render(ch.connect(database=database), database)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text, encoding="utf-8")
+    text = (render_second if args.second else render)(ch.connect(database=database), database)
+    path = args.out or (SECOND_REPORT if args.second else REPORT)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
     print(text)
     return 0
 
