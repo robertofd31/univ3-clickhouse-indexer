@@ -601,3 +601,18 @@ bottom.
   - `parse_line` returns None for such a line, and a test with it fails without the change.
   - A file with that line between two good spans gives the summary of the two and counts one
     malformed line.
+
+## R29. The note of seven daily runs in a row
+
+- Tags: `ready`
+- Status: blocked: until the DAG has loaded seven days in a row on the real server
+- Pillar: A
+- Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/133
+- **Why.** Criterion 4 of `GOAL.md` asks for seven consecutive daily runs on the real server
+  with `reconcile` green, summarised in a dated note. The first day loaded by the DAG is
+  2026-12-22. The reports of each day are kept outside the repository, because every run
+  overwrites them.
+- **Done when.** `docs/evidence/<date>/daily_runs.md` has one row per day: the day, when its run
+  finished, the swaps per pool, the result of the internal comparison and the pool-days
+  compared and flagged. It says what the seven runs show and what they do not, and a day whose
+  run finished later than the next UTC day is not counted.

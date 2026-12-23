@@ -121,6 +121,11 @@ tasks are *idempotent*: running `fetch_day`, `load_swaps` or `dbt_run` twice lea
 result as once (files named after their block range, a loader that inserts only what is
 missing, models rebuilt from scratch).
 
+**Time limits.** `execution_timeout` stops one try of a task after an hour, which counts as a
+failure and is retried; `dagrun_timeout` fails a whole run after four. A day takes about four
+minutes. Without them a command that hangs would hold its run open, and with one run at a
+time no later day would start and nothing would be red.
+
 **Catchup.** If a DAG was off or paused, or has a `start_date` in the past, `catchup=True`
 makes the scheduler create a run for every interval it missed. We set `catchup=False`: it
 creates the run for the latest interval only. The days we have are already loaded; we do not

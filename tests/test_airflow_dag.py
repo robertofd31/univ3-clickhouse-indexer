@@ -41,6 +41,14 @@ def test_retries_catchup_and_one_run_at_a_time(dag):
         assert task.retry_delay == dt.timedelta(minutes=5)
 
 
+def test_a_run_that_hangs_ends_and_leaves_room_for_the_retries(dag):
+    for task in dag.tasks:
+        assert task.execution_timeout == dt.timedelta(hours=1)
+        tries = task.retries + 1
+        assert dag.dagrun_timeout > tries * task.execution_timeout
+    assert dag.dagrun_timeout < dt.timedelta(days=1)
+
+
 def test_it_is_a_daily_data_interval_at_half_past_midnight_from_the_first_full_day(dag):
     # 00:30 UTC, after the day's last block is finalized (ROADMAP R05); as a data interval,
     # ds is the day that has just ended.
