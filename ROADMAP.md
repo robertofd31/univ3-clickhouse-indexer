@@ -546,8 +546,8 @@ bottom.
 
 ## R26. Freshness of the raw table, declared in dbt and asked by hand
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/131
 - Pillar: A
 - Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/122
 - **Why.** Competence: data freshness declared as a check. The README says the tables still end on 2026-09-25, but a reader with the

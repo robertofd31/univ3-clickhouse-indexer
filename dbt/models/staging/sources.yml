@@ -9,6 +9,24 @@ sources:
         description: >
           One row per Uniswap v3 Swap log. Raw integers, hashes and addresses in binary
           (sql/001_raw_swaps.sql, DECISIONS.md #10 to #14).
+        # Checked by hand (`scripts/run_dbt.py source freshness`), not from the DAG: the DAG
+        # checks each loaded day against itself (src/univ3_indexer/day_check.py).
+        # Thresholds follow from airflow/dags/univ3_daily.py (one whole UTC day per run,
+        # triggered at 00:30 UTC after finality, with 2 retries 5 minutes apart) and
+        # day_check.py's 1-hour end-of-day margin: just before a healthy run finishes
+        # loading, the previous day's latest swap can be up to 24h + 0.5h + 1h = 25.5h old,
+        # plus fetch and load time. warn_after (26h) flags a late or failed run; error_after
+        # (50h = 26h + 24h) flags a full missed daily cycle.
+        # Placed under config: as dbt-core 1.10+ expects.
+        config:
+          loaded_at_field: block_timestamp
+          freshness:
+            warn_after:
+              count: 26
+              period: hour
+            error_after:
+              count: 50
+              period: hour
       - name: nansen_smart_money_daily
         description: >
           Per pool and UTC day: how many of our swaps sit in a transaction that the Nansen API
