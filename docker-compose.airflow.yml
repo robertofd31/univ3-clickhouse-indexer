@@ -48,6 +48,10 @@ x-airflow-common: &airflow-common
 services:
   airflow-postgres:
     image: postgres:16.15-bookworm
+    # Every service has a hard limit and no swap, like ClickHouse (DECISIONS.md #6): a leak stops
+    # one container and not the machine. Peaks and limits: airflow/README.md, "Memory".
+    mem_limit: 512m
+    memswap_limit: 512m
     env_file:
       - ${AIRFLOW_ENV_FILE:-${HOME}/secrets/airflow.env}
     environment:
@@ -66,6 +70,8 @@ services:
   # Runs once: creates or migrates the metadata tables, then exits.
   airflow-init:
     <<: *airflow-common
+    mem_limit: 1g
+    memswap_limit: 1g
     environment:
       <<: *airflow-environment
       ALCHEMY_API_KEY: ""
@@ -84,6 +90,8 @@ services:
   # and no other container needs them.
   airflow-apiserver:
     <<: *airflow-common
+    mem_limit: 1g
+    memswap_limit: 1g
     environment:
       <<: *airflow-environment
       ALCHEMY_API_KEY: ""
@@ -107,12 +115,16 @@ services:
   # Decides which task runs when, and starts it (LocalExecutor: as a subprocess here).
   airflow-scheduler:
     <<: *airflow-common
+    mem_limit: 3g
+    memswap_limit: 3g
     command: ["airflow", "scheduler"]
     restart: unless-stopped
 
   # Reads the files in airflow/dags and tells the scheduler what DAGs there are.
   airflow-dag-processor:
     <<: *airflow-common
+    mem_limit: 768m
+    memswap_limit: 768m
     environment:
       <<: *airflow-environment
       ALCHEMY_API_KEY: ""
