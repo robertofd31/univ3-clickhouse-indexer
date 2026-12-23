@@ -140,7 +140,7 @@ bottom.
 
 - Tags: `done`
 - Status: done: https://github.com/orwee/univ3-clickhouse-indexer/pull/103
-- **Why.** GOAL.md, criterion 2. No person has labelled anything. The judge's sheet
+- **Why.** GOAL.md, criterion 2 as it was until 2026-12-23. No person has labelled anything. The judge's sheet
   (`evals/calibration/sheet.csv`) has a `label` column that a model filled, and the
   retrieval cases (`evals/rag_cases.jsonl`) were labelled by a model.
 - **Done when.**
