@@ -85,7 +85,7 @@ The report has two parts:
   the same sections).
 
 These are the figures `docs/EVALS.md` reports, each with the file it comes from (GOAL.md,
-criterion 2, as it was until 2026-12-23).
+criterion 2).
 
 When a model filled the sheet, name the file `*_model-labels_*.csv` and add
 `--model "<which one>"`: the report then opens with NOT A
