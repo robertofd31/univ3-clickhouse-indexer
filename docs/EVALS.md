@@ -1219,9 +1219,9 @@ replaced, 3 with a claim added; none with the unit changed, because the draw gav
 session, applied `evals/judge_rubric.md` to the 30 rows without the key: 18 `unfaithful`
 and 12 `faithful`. They are there to test the calibration pipeline end to end. Agreement
 computed from them is agreement between two models. It is **not** a human calibration of
-the judge and must never be described as one. A calibration needs a person's labels: when
-the owner labels the sheet, `sheet.labels.json` changes to `person`. Until then a verdict of
-the judge is not a measurement, and no evaluation report in this repository uses one.
+the judge and must never be described as one. A calibration needs a person's labels, and
+the owner decided on 2026-12-23 not to write them (decision 31). A verdict of the judge is
+not a measurement, and no evaluation report in this repository uses one.
 
 **How a person labels it**: [`evals/calibration/LABELLING.md`](../evals/calibration/LABELLING.md).
 `python -m evalkit.labelling kit` writes one sheet, outside the working copy, with these 30
@@ -1266,6 +1266,12 @@ Both things that were expected were checked against the key, and both held:
   correction showing, not a regression. It is still not a human calibration, and no figure
   here says how the judge agrees with a person.
 
+**Two more models labelled the sheet on 2026-12-23**, shown every query:
+`claude-opus-5-6` agrees with the judge on 29 of 30 rows and `claude-sonnet-5-6` on 30 of 30
+([report](../evals/calibration/2026-12-23_second-model-labels.md)). It is agreement between
+models of one family, and the kit's own text gives away the answer on rows 3, 7 and 16. The owner decided that day not to label by hand
+([decision 31](../DECISIONS.md#31-no-person-will-label-and-the-reports-keep-saying-so)).
+
 ## Retrieval over the documentation
 
 The agent answers questions about the data with SQL. Questions about what the data means
@@ -1276,7 +1282,10 @@ files and a measurement of it ([decision 27](../DECISIONS.md#27-questions-about-
   `file#heading`) and ranks with BM25 in plain Python. 459 chunks.
 - [`evals/rag_cases.jsonl`](../evals/rag_cases.jsonl): 44 questions, 15 `dev` and 29 `test`
   (fixed seed), each with the sections that answer it and 2 to 4 key facts.
-  **The labels were written by a model, not by a person**, and nobody has checked them.
+  **The labels were written by a model, not by a person.** Two other models checked 20 of the
+  44 cases on 2026-12-23: both confirmed the 25 labelled sections, and both said that 11 of
+  the 43 sections shown and not labelled also answer. So recall here counts some right
+  answers as misses ([report](../evals/calibration/2026-12-23_second-model-labels.md)).
 - [`evalkit.retrieval`](../src/evalkit/retrieval.py) computes recall@k (the share of cases
   with a relevant section among the first k different sections) and MRR. No model, no cost;
   `tests/test_docs_retrieval.py` runs it in `make test` on `dev` only.

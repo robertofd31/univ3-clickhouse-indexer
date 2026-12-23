@@ -1,6 +1,6 @@
 """The labelling kit (evalkit.labelling): what it shows, what it hides, and the scores of a
 filled sheet. Synthetic files, plus one build from the committed sheet and cases. No model,
-no network, and nothing labelled by the agent."""
+no network, and the labels are made up."""
 
 import csv
 import json
@@ -177,6 +177,41 @@ def test_a_row_without_its_label_is_refused(files, tmp_path):
     filled = fill(rows, tmp_path / "filled.csv", lambda r: "faithful", lambda r: "maybe")
     with pytest.raises(labelling.LabellingError, match="have no label"):
         labelling.read_filled(filled)
+
+
+def test_a_sheet_filled_by_a_model_is_never_reported_as_a_persons(files, tmp_path):
+    filled = fill(kit(files), tmp_path / "f.csv", lambda r: "faithful", lambda r: "yes")
+    verdicts = [{"key": str(n), "verdict": "faithful"} for n in (1, 2, 3)]
+    cases = retrieval.load_cases(files["cases"])
+    report = labelling.score(filled, verdicts, cases, model="some-model")
+    assert calibration.NOT_A_PERSON in report and "some-model" in report
+    assert "the person" not in report.lower().replace("agrees with a person", "")
+
+
+def test_a_models_sheet_is_refused_wherever_a_persons_is_expected(files, tmp_path):
+    name = tmp_path / "2026-12-23_model-labels_x.csv"
+    filled = fill(kit(files), name, lambda r: "faithful", lambda r: "yes")
+    cases = retrieval.load_cases(files["cases"])
+    with pytest.raises(labelling.LabellingError, match="which model"):
+        labelling.score(filled, [], cases, model=" ")
+    with pytest.raises(labelling.LabellingError, match="by a model"):
+        labelling.score(filled, [], cases)
+    before = files["sheet"].read_text()
+    with pytest.raises(labelling.LabellingError, match="by a model"):
+        labelling.to_sheet(filled, files["sheet"], "The owner")
+    assert files["sheet"].read_text() == before
+
+
+def test_compare_names_the_rows_two_sheets_disagree_on(files, tmp_path):
+    one = fill(kit(files), tmp_path / "a.csv", lambda r: "faithful", lambda r: "yes")
+    differ = {"j2": "unfaithful"}
+    other = fill(
+        kit(files), tmp_path / "b.csv", lambda r: differ.get(r["item"], "faithful"), lambda r: "yes"
+    )
+    assert "| judge | 3 | 2 | 0.000 | j2 |" in labelling.compare(one, other)
+    shorter = fill(kit(files, count=2), tmp_path / "c.csv", lambda r: "faithful", lambda r: "yes")
+    with pytest.raises(labelling.LabellingError, match="one kit"):
+        labelling.compare(one, shorter)
 
 
 def test_to_sheet_copies_the_judge_labels_and_says_a_person_wrote_them(files, tmp_path):

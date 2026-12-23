@@ -200,6 +200,9 @@ bottom.
   provider (a key, and a cost), and whether this is worth doing before R06 gives labels a
   person has checked.
 - Note: the owner decided on 2026-10-27 to wait for R06's labels; it stays `needs-decision`.
+- Note: on 2026-12-23 the owner decided not to label. Two models checked 20 cases, 13 of
+  them of `test`: both confirmed the labelled sections and said that others also answer. R06
+  will bring no person's labels, so this no longer waits for them.
 
 ## R09. The walkthrough covers the agent, the evaluation, Airflow and the overview
 
