@@ -1,0 +1,45 @@
+# The real server, first load and first daily run: 2026-12-23
+
+The server was set up on 2026-12-22 on a new machine: ClickHouse with the read-only user
+mounted, and Airflow. Nothing was copied from the previous one. The swaps were fetched again
+from the node, from the first block of the published data to the last block of 2026-12-21.
+The published figures and the evaluations still use the data up to 2026-09-25
+([2026-09-25](../2026-09-25/README.md), `evals/fixture/`).
+
+## First load
+
+| | |
+|---|---|
+| Blocks | 25,719,251 to 26,682,208 (2026-08-09 18:35:11 to 2026-12-21 23:59:59 UTC) |
+| Swaps in `raw_swaps` | 3,470,179, the lines of the landing zone |
+| Duplicate keys | 0 |
+| Swaps up to block 26,050,796, the end of the published data | 1,240,618, the published count |
+| dbt | 1 seed, 6 models and 29 tests pass, after the fix of #132: before it, one model needed more memory than the server has |
+
+## First daily run
+
+`univ3_daily` for 2026-12-22, all seven tasks green, finished at 08:05:38 UTC on 2026-12-23. It
+started when the DAG was turned on that morning, not at 00:30 UTC.
+
+| Pool | Swaps of the day |
+|---|---|
+| USDC/WETH 0.01% | 13,990 |
+| USDC/WETH 0.05% | 6,907 |
+| wstETH/USDC 0.05% | 119 |
+| wstETH/USDC 0.3% | 105 |
+
+`make reconcile` in that run ([real_server_reconciliation.md](real_server_reconciliation.md),
+[real_server_reconciliation.csv](real_server_reconciliation.csv)): the internal comparison is exact, 0 differences. Against the
+external source, 535 pool-days compared and 49 beyond both thresholds. The days after
+2026-09-25 among them have not been looked into:
+[RECONCILIATION_FINDINGS.md](../../RECONCILIATION_FINDINGS.md) covers the earlier ones.
+
+## The read-only user
+
+`agent_reader` is mounted there. `tests/test_agent_reader.py` against that server on
+2026-12-23: `28 passed`, none skipped.
+
+## What this does not show
+
+One day is not the seven in a row that criterion 4 of `GOAL.md` asks for. The agent has not
+been run against this server.

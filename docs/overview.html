@@ -203,7 +203,7 @@ footer p{margin:0}
       <h2 class="flow-h" id="flow-h">How the data flows, in six steps</h2>
       <div class="groups">
         <div class="group data">
-          <p class="band"><b>Data pipeline<span class="vh">:</span></b> An Apache Airflow DAG can run it one UTC day at a time (opt-in, no day added yet)</p>
+          <p class="band"><b>Data pipeline<span class="vh">:</span></b> An Apache Airflow DAG can run it one UTC day at a time (opt-in, running on the real server since 2026-12-23)</p>
           <ol class="steps">
             <li class="node"><span class="step">01</span><h3>Ethereum node</h3><p>Swap events read over JSON-RPC</p></li>
             <li class="node"><span class="step">02</span><h3>Landing zone</h3><p>Raw JSONL files, resumable and idempotent</p></li>
@@ -312,8 +312,8 @@ footer p{margin:0}
     <li>No person has labelled anything yet: the judge and the documentation search are scored against labels written by a model.</li>
     <li>Every figure on this page is for Claude Haiku, except the one marked Sonnet. Larger models have been compared on one set of questions only (<a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/docs/EVAL_MODELS.md">docs/EVAL_MODELS.md</a>). No other provider has completed a run.</li>
     <li>The agent has only run on a committed copy of the data, never on the live database. Refusals are its weak spot: a few questions the data cannot answer still get a number.</li>
-    <li>The read-only database user is in force in CI and in the demo, but opt-in on the real server and not turned on there.</li>
-    <li>The Airflow DAG is opt-in and has not added a day: the data still ends on 2026-09-25.</li>
+    <li>The read-only database user protects the five result tables only: the main user can still drop anything.</li>
+    <li>The Airflow DAG has only just started on the real server: the figures on this page still end on 2026-09-25.</li>
     <li>Differences with the external source can be located but not settled: it publishes no methodology.</li>
   </ul>
 </section>
@@ -342,7 +342,7 @@ footer p{margin:0}
         <li>The run stops before the models when the day it loaded looks cut short</li>
         <li>One UTC day at a time, with retries and backfills by date</li>
         <li>Its own Docker Compose file; secrets only from files outside the repository</li>
-        <li>Opt-in, and not yet run on the real data</li>
+        <li>Opt-in; running on the real server since 2026-12-23</li>
       </ul>
       <p class="proof"><a href="https://github.com/robertofd31/univ3-clickhouse-indexer/blob/main/airflow/README.md">airflow/README.md</a></p>
     </article>
@@ -351,7 +351,7 @@ footer p{margin:0}
       <h3>AI engineering</h3>
       <ul>
         <li>Tool-calling agent on the Anthropic API, with three tools</li>
-        <li>Guardrails: a read-only database user (in force in CI, opt-in on the server), a SQL guard, row and call caps, a dollar budget per question</li>
+        <li>Guardrails: a read-only database user (in force in CI and on the real server), a SQL guard, row and call caps, a dollar budget per question</li>
         <li>An answer that is not a value from a query result is flagged</li>
         <li>BM25 search over the project's own documentation</li>
       </ul>

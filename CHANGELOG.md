@@ -4,6 +4,19 @@ What changed, by date. The why of each decision is in [DECISIONS.md](DECISIONS.m
 found is in [docs/RECONCILIATION_FINDINGS.md](docs/RECONCILIATION_FINDINGS.md). Figures quoted
 here are the ones of that day's run.
 
+## 2026-12-23: the real server's first daily run
+
+- **A new server.** ClickHouse and Airflow on a new machine, with the swaps fetched again from
+  the node: 3,470,179 up to 2026-12-21, and exactly the 1,240,618 published up to block
+  26,050,796. The read-only user is in force there
+  ([first load and first run](docs/evidence/2026-12-23/README.md)).
+- **The daily DAG has added its first day**, 2026-12-22.
+- **A model that did not fit.** The round-trip legs needed more memory than the server has once
+  the data grew; same rows, less memory (#132).
+
+What changed between 2026-09-25 and this entry, mostly the agent and its evaluation, is in
+[DECISIONS.md](DECISIONS.md), [ROADMAP.md](ROADMAP.md) and [docs/EVALS.md](docs/EVALS.md).
+
 ## 2026-09-25 — week 2: more data, round trips, cross-pool, the open case
 
 - **More data, up to the finalized block.** The landing zone was extended by five days to

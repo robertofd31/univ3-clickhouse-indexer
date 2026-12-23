@@ -49,7 +49,7 @@ address, a label or a transaction hash from their responses, following their
 **The agent.** A loop around `claude-haiku-5-5` with three tools: describe the schema, run one
 read-only `SELECT`, submit an answer that must be a cell of its last result. It reads only
 the five marts, through a read-only database user with limits of its own; that user is
-defined and tested, and opt-in on the real server (section "The agent and its
+defined, tested and, since 2026-12-22, in force on the real server (section "The agent and its
 evaluation" below, and [docs/AGENT.md](docs/AGENT.md)).
 
 **How it is measured.** Two golden sets whose answers are computed by SQL on a committed
@@ -83,8 +83,9 @@ asked, more than 3 wrong, or a cost half as much again as the baseline's
 ([docs/EVALS.md](docs/EVALS.md#the-regression-check-on-pull-requests)).
 
 **The daily pipeline.** An Airflow DAG, `univ3_daily`, fetches, loads, checks, models, tests
-and reconciles one UTC day at a time, and records the run ("Orchestration (Airflow)" below). It is opt-in, and it
-has not added a day to this data: the tables still end on 2026-09-25.
+and reconciles one UTC day at a time, and records the run ("Orchestration (Airflow)" below). It is opt-in. On
+the real server it has run since 2026-12-23 ([first run](docs/evidence/2026-12-23/README.md)); the figures on this
+page, and the copy the agent is measured on, still end on 2026-09-25.
 
 **Searching the documentation.** For questions about what the data means, a variant gives the
 agent a BM25 search over this README, `DECISIONS.md` and `docs/`, and, only when it asks for
@@ -96,7 +97,7 @@ of 29 held-out questions
 
 - No person has labelled anything: the judge of the agent's explanations and the retrieval
   search are scored against labels a model wrote, which nobody has checked.
-- The read-only user is not in force on the real server, and Airflow has not added a day.
+- The daily pipeline has only just started on the real server, and the agent has not been run there.
 - Refusals are the weak spot: a few questions the data cannot answer still get a number.
 - The figures are of `claude-haiku-5-5`, except in the comparisons of models
   of 2026-12-22 ([docs/EVAL_MODELS.md](docs/EVAL_MODELS.md)). No
@@ -209,9 +210,9 @@ purpose. And it is one model from one provider.
 rows and 500 MB of memory for a query). Those hold whatever the code does. The rest is code,
 and a bug can weaken it: a guard that accepts one `SELECT` statement and nothing else, at
 most 200 rows of a result handed to the model, the cap on model calls, and a dollar budget
-checked before every call. On the real server that user is defined and not turned on
-([docs/AGENT_ACCESS.md](docs/AGENT_ACCESS.md)). On GitHub's runner it is in force, and 13
-tests check there that it refuses what it should.
+checked before every call. That user is in force on the real server since 2026-12-22
+([docs/AGENT_ACCESS.md](docs/AGENT_ACCESS.md)) and on GitHub's runner, and 13 tests check in
+both that it refuses what it should.
 
 **How the right answers are computed.** Nobody types an answer and no model produces one.
 Each of the 180 cases in [`evals/golden.jsonl`](evals/golden.jsonl) holds a question and a
@@ -424,8 +425,8 @@ created empty and its mart builds with no rows.
 `PYTHONPATH=src uv run --group dbt python scripts/run_dbt.py source freshness` checks
 `max(block_timestamp)` in `raw_swaps` against the clock (thresholds in
 `dbt/models/staging/sources.yml`: warn after 26 hours, error after 50 hours, following
-`univ3_daily`'s 00:30 UTC daily schedule). On today's data it reports an error because the
-tables still end on 2026-09-25 and no new day is being added; it is run by hand and is not
+`univ3_daily`'s 00:30 UTC daily schedule). On the published
+data it reports an error, because it ends on 2026-09-25; it is run by hand and is not
 part of the DAG, which checks each loaded day against itself instead.
 
 `make test` needs neither the network nor a key. Tests that need ClickHouse skip with an
@@ -650,13 +651,12 @@ located to one to three hours, listed at the end of the draft.
   window): it is never read.
 - **One external source, with no published methodology.** Finding 7 is a reading that fits the
   numbers, not a fact about GeckoTerminal.
-- **Batch backfill.** No continuous ingestion. The daily Airflow DAG has not been run on a
-  server yet (see Orchestration); the `make` targets are what it calls. Its only alert is a
-  comment on an issue when a task fails its last try, and that has not been sent yet either.
-- **"`onchain` is read-only for agents" is a rule without a barrier on the real server**: its
-  one ClickHouse user can drop anything. A read-only user limited to the five marts is
-  defined, and it is what the agent connects as on GitHub's runner. The real server has not
-  turned it on.
+- **Batch backfill.** No continuous ingestion. The daily Airflow DAG runs on the real
+  server since 2026-12-23 (see Orchestration); the `make` targets are what it calls. Its only alert is a
+  comment on an issue when a task fails its last try, and that has not been sent yet.
+- **"`onchain` is read-only for agents" is a rule without a barrier for whoever holds the main
+  user**, which can drop anything. The agent does not: it connects as a read-only user limited
+  to the five marts, in force on the real server and on GitHub's runner.
 - **The agent is measured on a copy, and almost always with one model.** Two sets of cases on a
   committed copy of the marts, `claude-haiku-5-5` but for two comparisons of models, three runs
   of each variant. The smart-money table is empty in that copy,
@@ -675,8 +675,8 @@ would build it.
 
 **Status on 2026-10-11:** two of the first nine are partly built, and the other seven are
 not started. CI exists: a workflow runs lint, the tests, `make demo` and the read-only user's
-tests on every pull request (item 7; there is still no orchestrator). The read-only user is
-defined and is in force in CI and in the demo, not in the real server (item 8). The second
+tests on every pull request (item 7). The read-only user is
+defined and is in force in CI and in the demo and, since 2026-12-22, in the real server (item 8). The second
 week went into depth on the data: more days up to the finalized block, round trips
 ([docs/ROUND_TRIPS.md](docs/ROUND_TRIPS.md)), the gap between two fee tiers
 ([docs/CROSS_POOL.md](docs/CROSS_POOL.md)) and the receipts of the largest open case
@@ -713,9 +713,9 @@ described above, and items 10 to 12 are what those are missing.
    A task that fails its last try posts a comment on the issue "Pipeline alerts"
    ([airflow/README.md](airflow/README.md#know-before-you-run-it)). CI runs lint, the tests, `make demo` and the read-only user's tests on
    every pull request ([tests.yml](.github/workflows/tests.yml)).
-8. **Access.** Turn the read-only user on in the real server. It is defined, tested in CI
-   and used by the agent there ([docs/AGENT_ACCESS.md](docs/AGENT_ACCESS.md)); the real
-   server still has one user, and it can drop anything.
+8. **Access.** The read-only user is on in the real server since 2026-12-22
+   ([docs/AGENT_ACCESS.md](docs/AGENT_ACCESS.md)). What is missing is a user for the pipeline
+   that cannot drop the raw data: the main one can drop anything.
 9. **Scale.** Redo the measurements at production size, where the answers may change, and
    move cold partitions to object storage with a TTL.
 10. **Calibrate the judge.** Label the sheet, run the judge on the same rows, and use its
