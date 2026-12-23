@@ -119,6 +119,14 @@ services:
     mem_limit: 3g
     memswap_limit: 3g
     command: ["airflow", "scheduler"]
+    # Asks the metadata database for a recent heartbeat of this container. Each check starts the
+    # airflow command, 4.5 s of CPU, hence every 5 minutes.
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$$HOSTNAME"']
+      interval: 5m
+      timeout: 60s
+      retries: 3
+      start_period: 60s
     restart: unless-stopped
 
   # Reads the files in airflow/dags and tells the scheduler what DAGs there are.
@@ -130,6 +138,12 @@ services:
       <<: *airflow-environment
       ALCHEMY_API_KEY: ""
     command: ["airflow", "dag-processor"]
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$$HOSTNAME"']
+      interval: 5m
+      timeout: 60s
+      retries: 3
+      start_period: 60s
     restart: unless-stopped
 
 volumes:

@@ -203,7 +203,9 @@ def test_the_fixture_loaded_into_a_test_database_equals_the_live_marts(clickhous
 
     The files are loaded into a `test_*` database and dumped again: that must give back the
     files. The live marts dumped the same way must give the files too. If the marts have been
-    rebuilt or have grown since the export, this fails: run `make eval-fixture` and commit.
+    rebuilt since the export, this fails: run `make eval-fixture` and commit. A server whose
+    marts go on past the last day of the fixture, as the one with the daily run does, holds
+    other data on purpose: there the live rows are not compared, and the rest still is.
 
     The smart-money mart has no rows in the fixture, so there is nothing to compare row by
     row and none of its live rows is read here: only its CREATE TABLE is compared, with
@@ -215,12 +217,16 @@ def test_the_fixture_loaded_into_a_test_database_equals_the_live_marts(clickhous
     ).result_rows
     if not set(fixture.TABLES) <= {row[0] for row in present}:
         pytest.skip(f"the server has no marts in {live}: nothing to compare the fixture with")
+    last_day = fixture.read_fingerprint()["tables"]["fct_pool_daily"]["last_date"]
+    live_last_day = clickhouse.query(f"SELECT max(block_date) FROM {live}.fct_pool_daily").first_row
+    has_grown = str(live_last_day[0]) > last_day
     loaded = fixture.load(clickhouse, temp_database)
     for name in WITH_ROWS:
         committed = (fixture.FIXTURE_DIR / f"{name}.tsv").read_bytes()
         assert loaded[name] == fixture.read_fingerprint()["tables"][name]["rows"]
         assert fixture.dump(clickhouse, temp_database, name) == committed, f"{name}: round trip"
-        assert fixture.dump(clickhouse, live, name) == committed, f"{name}: live marts differ"
+        if not has_grown:
+            assert fixture.dump(clickhouse, live, name) == committed, f"{name}: live marts differ"
     for name in fixture.SCHEMA_ONLY:
         committed = fixture.statements()[name]
         assert loaded[name] == 0
