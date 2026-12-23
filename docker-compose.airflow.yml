@@ -120,7 +120,7 @@ services:
     memswap_limit: 3g
     command: ["airflow", "scheduler"]
     # Asks the metadata database for a recent heartbeat of this container. Each check starts the
-    # airflow command, 4.5 s of CPU, hence every 5 minutes.
+    # airflow command, about 5 s of CPU, hence every 5 minutes.
     healthcheck:
       test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$$HOSTNAME"']
       interval: 5m

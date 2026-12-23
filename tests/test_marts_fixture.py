@@ -198,14 +198,26 @@ def test_load_refuses_a_database_name_that_is_not_an_identifier():
 # --- against the server ----------------------------------------------------------------
 
 
+def days_before(data: bytes, day: str) -> bytes:
+    """A dumped file without the rows of ``day`` and later; whole if the table has no dates."""
+    names, types, *rows = data.splitlines(keepends=True)
+    columns = names.decode().rstrip("\n").split("\t")
+    if fixture.DATE_COLUMN not in columns:
+        return data
+    at = columns.index(fixture.DATE_COLUMN)
+    kept = [row for row in rows if row.decode().rstrip("\n").split("\t")[at] < day]
+    assert kept, "nothing is left to compare"
+    return b"".join([names, types, *kept])
+
+
 def test_the_fixture_loaded_into_a_test_database_equals_the_live_marts(clickhouse, temp_database):
     """Table by table. Four marts byte for byte, in both directions; one by its schema only.
 
     The files are loaded into a `test_*` database and dumped again: that must give back the
     files. The live marts dumped the same way must give the files too. If the marts have been
     rebuilt since the export, this fails: run `make eval-fixture` and commit. A server whose
-    marts go on past the last day of the fixture, as the one with the daily run does, holds
-    other data on purpose: there the live rows are not compared, and the rest still is.
+    marts go on past the last day of the fixture, as the one with the daily run does, is
+    compared on the days before that one, which was exported half loaded.
 
     The smart-money mart has no rows in the fixture, so there is nothing to compare row by
     row and none of its live rows is read here: only its CREATE TABLE is compared, with
@@ -225,8 +237,10 @@ def test_the_fixture_loaded_into_a_test_database_equals_the_live_marts(clickhous
         committed = (fixture.FIXTURE_DIR / f"{name}.tsv").read_bytes()
         assert loaded[name] == fixture.read_fingerprint()["tables"][name]["rows"]
         assert fixture.dump(clickhouse, temp_database, name) == committed, f"{name}: round trip"
-        if not has_grown:
-            assert fixture.dump(clickhouse, live, name) == committed, f"{name}: live marts differ"
+        rows = fixture.dump(clickhouse, live, name)
+        if has_grown:
+            rows, committed = days_before(rows, last_day), days_before(committed, last_day)
+        assert rows == committed, f"{name}: live marts differ"
     for name in fixture.SCHEMA_ONLY:
         committed = fixture.statements()[name]
         assert loaded[name] == 0

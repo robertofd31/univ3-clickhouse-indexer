@@ -164,7 +164,7 @@ single range without gaps (`landing.check_coverage`).
   A task that goes over the scheduler's limit is killed and tried again like any other failure.
   If the scheduler itself is killed, Docker starts it again.
 - **Health.** `docker ps` says `healthy` or `unhealthy` for the scheduler and the DAG processor,
-  from their last heartbeat in the metadata database. Docker does not restart an unhealthy
+  from their last heartbeat in the metadata database, 10 to 15 minutes after it stops. Docker does not restart an unhealthy
   container: it is there to be read.
 - **Failure alerts.** A task that fails its last try posts one comment on the issue
   "Pipeline alerts" (`dags/pipeline_alert.py`, its `on_failure_callback`): the task, the day,
