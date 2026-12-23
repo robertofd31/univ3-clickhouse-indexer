@@ -51,7 +51,7 @@ services:
     env_file:
       - ${AIRFLOW_ENV_FILE:-${HOME}/secrets/airflow.env}
     environment:
-      ALCHEMY_API_KEY: "" # only the scheduler runs tasks, see below
+      ALCHEMY_API_KEY: "" # see airflow-apiserver below
       GITHUB_ALERT_TOKEN: ""
       POSTGRES_USER: airflow
       POSTGRES_DB: airflow
@@ -80,8 +80,9 @@ services:
   # The web UI and the API the tasks report to. The admin password is written from the
   # environment into the file the auth manager reads, inside the container only.
   #
-  # The two keys of the tasks are blank here: LocalExecutor runs the tasks in the scheduler,
-  # and no other container needs them.
+  # The two keys of the tasks are blank here: LocalExecutor runs the tasks in the scheduler.
+  # The DAG processor keeps the alert token, because it runs the failure callback of a task
+  # whose process died.
   airflow-apiserver:
     <<: *airflow-common
     environment:
@@ -116,7 +117,6 @@ services:
     environment:
       <<: *airflow-environment
       ALCHEMY_API_KEY: ""
-      GITHUB_ALERT_TOKEN: ""
     command: ["airflow", "dag-processor"]
     restart: unless-stopped
 
