@@ -14,9 +14,8 @@ read-only at `/etc/clickhouse-server/users.d/agent_reader.xml`:
   `docker-compose.reader.yml`. Plain `make up` does not mount the file and behaves exactly
   as before.
 
-**On the real server the reader is defined, not in force.** On 2026-10-10 the real server
-runs without the mount and has no `agent_reader`; the owner has decided not to recreate the
-container for now.
+**On the real server the reader is in force since 2026-12-22**, when the server was set up again
+on a new machine with the override. Until then it was defined and not mounted.
 
 | | |
 |---|---|
@@ -132,7 +131,7 @@ mart that outgrows the limit can still be queried, but not fetched whole.
 ## Results
 
 Four sources, kept apart: what the session that wrote this saw, what a separate review
-session saw, what GitHub's runner ran, and what nobody has run yet.
+session saw, what GitHub's runner ran, and the real server.
 
 **2026-10-10, the session that wrote the code.** It ran as root, with Docker available, and
 did not use Docker: no container was started, recreated or touched, and `make demo` was not
@@ -209,11 +208,7 @@ commit `3f29c76` of pull request #54. Two of its jobs are about the reader.
   that connect as `agent_reader` among them. Until this run those 13 had been skipped
   everywhere. That server is thrown away with the job: it is not the real one.
 
-**Not run by anyone yet.**
-
-- `make up-reader` on the real server, and with it the server tests as the reader there.
-  On the real server the reader is still defined and not in force.
-
-**To be filled in by the owner after steps 2 to 4:** the date and the `make test` summary
-line. Step 1, `make demo`, has the result above from the workflow; running it by hand as
-root before `make up-reader` is still the first step.
+**2026-12-23, the real server.** With the override mounted, `uv run pytest
+tests/test_agent_reader.py` against it: `28 passed`, none skipped, the 13 tests that connect as
+`agent_reader` among them. The mart `fct_round_trip_legs` has 28,546 rows there on the data up to
+2026-12-22, over the 10,000 of `max_result_rows`: the reader can query it, not fetch it whole.

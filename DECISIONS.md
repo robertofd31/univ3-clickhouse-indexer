@@ -1325,6 +1325,14 @@ click cost weeks, and it was given without reading more than the review had.
 A mistake that the review and the tests both miss reaches `main`. And the limits are rules:
 the credential that merges could also change them.
 
+**Real server, 2026-12-23.** Written by the agent at the owner's request. Setting the server
+up and changing its containers, tables, pools or keys stay with the owner. What has been merged is
+installed there without the owner, by automation that checks the new version loads and puts the
+previous one back when it does not. A change to the compose files, the Dockerfile,
+`clickhouse/`, `pools.yml` or the table definitions is not installed that way: it waits for
+the owner. The tradeoff is that merged code runs next to the key of the node within minutes, with
+the review and the tests as the only barrier.
+
 **Revisit when.** A change merged this way has to be reverted, or a month's budget runs out
 before the month does.
 
