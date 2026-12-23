@@ -148,6 +148,19 @@ single range without gaps (`landing.check_coverage`).
   2026-10-27 (ROADMAP R05). A backfill of past days is not affected.
 - **Days in order.** `fetch_day` appends to the landing zone. The first day after what is
   landed is fine; a day further on is refused (it would leave a gap).
+- **Memory.** Each container has a hard limit and no swap, set in `docker-compose.airflow.yml`.
+  The peaks are the highest seen on 2026-12-23 on the real server, with one daily run in them:
+
+  | Container | Peak | Limit |
+  |---|---|---|
+  | `airflow-scheduler`, which also runs the tasks | 846 MiB | 3 GiB |
+  | `airflow-apiserver` | 281 MiB | 1 GiB |
+  | `airflow-dag-processor` | 234 MiB | 768 MiB |
+  | `airflow-postgres` | 95 MiB | 512 MiB |
+  | `airflow-init`, which runs once and exits | not measured | 1 GiB |
+
+  A task that goes over the scheduler's limit is killed and tried again like any other failure.
+  If the scheduler itself is killed, Docker starts it again.
 - **Failure alerts.** A task that fails its last try posts one comment on the issue
   "Pipeline alerts" (`dags/pipeline_alert.py`, its `on_failure_callback`): the task, the day,
   the run, the try and the type of the error, no log line. It needs `GITHUB_ALERT_TOKEN`, a
