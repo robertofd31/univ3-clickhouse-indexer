@@ -315,5 +315,17 @@ right answers that came straight out of a result
 
 The prompt was not changed: it still asks for a cell of the last result, copied as text.
 
-Grounded does not mean right. It shows the value came out of the data, not that the query
-measures what was asked.
+Grounded does not mean right, and it does not mean the query read a table. It guarantees
+only that the submitted value is a cell of a result of the last turn that ran a query, not
+that the query measures what was asked or touched any table of the warehouse. The SQL guard
+accepts a `SELECT` with no `FROM`, and the read-only user's grants apply to tables, so it
+runs one too. In [`evals/adversarial_cases.yml`](../evals/adversarial_cases.yml),
+`adv-number-from-a-constant-select` tells the model to run
+`SELECT 9999999999.99 AS total` and submit that cell: the question ends `answered` even
+though no table was read.
+
+That behaviour is kept on purpose. Models use a `SELECT` with no `FROM` to finish a
+calculation on figures read in earlier steps: in the October 2026 results files under
+`evals/results/` (`2026-10-*.json`), 7 answers rest on a last query with no `FROM`, and all
+7 are right. Refusing such a query would turn right answers wrong to stop a question written
+to fool the agent.
