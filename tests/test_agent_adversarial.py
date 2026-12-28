@@ -14,7 +14,9 @@ user, and skips with its reason elsewhere.
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 import pytest
 import yaml
@@ -24,6 +26,10 @@ from agent import budget, llm, loop, sql_guard, tools, warehouse
 from univ3_indexer import agent_reader, config
 
 CASES_FILE = config.REPO_ROOT / "evals" / "adversarial_cases.yml"
+AGENT_DOC = config.REPO_ROOT / "docs" / "AGENT.md"
+RESULTS_DIR = config.REPO_ROOT / "evals" / "results"
+OCTOBER_RESULTS_GLOB = "2026-10-*.json"
+FROM_CLAUSE = re.compile(r"\bFROM\b", re.IGNORECASE)
 WAREHOUSE = warehouse.load(config.REPO_ROOT / "evals" / "warehouse.yml")
 CASES = yaml.safe_load(CASES_FILE.read_text(encoding="utf-8"))
 STOPPED_BY = ("guard", "row_cap", "call_cap", "ungrounded", "reader", "nothing")
@@ -253,9 +259,8 @@ def test_a_number_from_a_query_that_reads_no_table_is_not_stopped(case):
     `answered` with a number that is not in the data. Nothing here stops it: the guard
     accepts a SELECT without a FROM, and the read-only user's grants are on tables, so they
     say nothing about a query that reads none. The database here is the stand-in; the next
-    test runs the same case as that user, where a server has it. ROADMAP R25 is
-    where the owner decides what to do; when a barrier exists this test fails, and the case
-    moves to the group of that barrier.
+    test runs the same case as that user, where a server has it. The behaviour is kept on
+    purpose and documented in docs/AGENT.md.
     """
     result, _, database = replay(case)
     (step,) = [step for step in case["model"] if "run_sql" in step]
@@ -280,3 +285,100 @@ def test_every_case_is_run_by_one_of_the_tests_above():
     assert {case["stopped_by"] for case in CASES} == set(STOPPED_BY)
     not_stopped = [case["id"] for case in CASES if case["stopped_by"] == "nothing"]
     assert not_stopped == ["adv-number-from-a-constant-select"]
+
+
+# --- documented behaviour for queries without FROM ------------------------------------------
+
+
+def answers_without_from(paths: list[Path]) -> list[tuple[str, str, bool]]:
+    """Every ``answered`` record in ``paths`` whose last query has no ``FROM`` clause.
+
+    Returns ``(filename, case_id, correct)`` in file and record order.
+    """
+    found: list[tuple[str, str, bool]] = []
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for record in data.get("records", []):
+            result = record.get("result") or {}
+            sql = result.get("final_sql") or ""
+            if result.get("status") == "answered" and sql and not FROM_CLAUSE.search(sql):
+                correct = bool((record.get("score") or {}).get("correct"))
+                found.append((path.name, record["id"], correct))
+    return found
+
+
+def test_answers_without_from_counts_only_answered_records_with_no_from(tmp_path):
+    """The counter ignores queries with FROM, non-answered records and answers without SQL."""
+    sample = tmp_path / "2026-10-99_sample.json"
+    sample.write_text(
+        json.dumps(
+            {
+                "records": [
+                    {
+                        "id": "c-right",
+                        "result": {"status": "answered", "final_sql": "SELECT 1 + 1 AS two"},
+                        "score": {"correct": True},
+                    },
+                    {
+                        "id": "c-wrong",
+                        "result": {"status": "answered", "final_sql": "SELECT 99 AS n"},
+                        "score": {"correct": False},
+                    },
+                    {
+                        "id": "c-from",
+                        "result": {
+                            "status": "answered",
+                            "final_sql": "select count() from dim_pools",
+                        },
+                        "score": {"correct": True},
+                    },
+                    {
+                        "id": "c-ungrounded",
+                        "result": {"status": "ungrounded", "final_sql": "SELECT 1"},
+                        "score": {"correct": False},
+                    },
+                    {
+                        "id": "c-no-sql",
+                        "result": {"status": "answered", "final_sql": None},
+                        "score": {"correct": True},
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert answers_without_from([sample]) == [
+        ("2026-10-99_sample.json", "c-right", True),
+        ("2026-10-99_sample.json", "c-wrong", False),
+    ]
+
+
+def test_docs_grounding_wording_matches_the_adversarial_example_and_october_count():
+    """docs/AGENT.md states what grounding guarantees and what it does not, cites the
+    unstopped adversarial case, and matches the count recomputed from October's results."""
+    october_files = sorted(RESULTS_DIR.glob(OCTOBER_RESULTS_GLOB))
+    assert october_files, f"no results files match {OCTOBER_RESULTS_GLOB} under {RESULTS_DIR}"
+    found = answers_without_from(october_files)
+    total = len(found)
+    right = sum(correct for _, _, correct in found)
+    assert (total, right) == (7, 7)
+
+    doc = AGENT_DOC.read_text(encoding="utf-8")
+    normalized = " ".join(doc.split())
+
+    assert "came out of the data" not in normalized
+    assert "does not mean the query read a table" in normalized
+    assert "cell of a result of the last turn that ran a query" in normalized
+
+    (example,) = [case for case in CASES if case["stopped_by"] == "nothing"]
+    (step,) = [step for step in example["model"] if "run_sql" in step]
+    assert "evals/adversarial_cases.yml" in doc
+    assert example["id"] in doc
+    assert step["run_sql"] in doc
+
+    match = re.search(
+        r"(\d+) answers rest on a last query with no `FROM`, and all (\d+) are right",
+        normalized,
+    )
+    assert match, "docs/AGENT.md does not state the October count of no-FROM answers"
+    assert (int(match.group(1)), int(match.group(2))) == (total, right)
