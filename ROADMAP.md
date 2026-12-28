@@ -521,8 +521,8 @@ bottom.
 
 ## R25. An answer is "grounded" when its value comes from a query that reads no table
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/142
 - Note: decided on 2026-12-22, by delegation (decision 30): the behaviour stays and the
   wording changes. In the results files of October under `evals/results/`, 7 answers rest on
   a last query with no `FROM`, a calculation on figures read before, and the 7 are right.
