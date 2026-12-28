@@ -277,8 +277,13 @@ bottom.
 
 ## R14. Pre-register a refusal paragraph for other sources and other protocol versions
 
-- Tags: `needs-run`
+- Tags: `ready`
 - Status: todo
+- Pillar: D
+- Note: decided on 2026-12-27, by delegation (decision 30): this task is now only the variant
+  and its entry, which need no model, and the runs are R32. The change is measured as a
+  variant and not in the default prompt, so a paragraph that does not help never reaches
+  the agent.
 - Note: 2026-12-22: R03 is in (https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126), so the baseline of this entry is the coverage default
   (prompt `89acfeae…`), with the runs 51124729867, 51124764890 and 51124803544. On `dev`, 7 of
   their 17 missed refusals are the two families this paragraph is about.
@@ -294,6 +299,28 @@ bottom.
   dispatched.
 - Note: the owner decided on 2026-10-27 that R14's entry waits for R03's result, so that its
   baseline is whichever default wins. Status `blocked` until #100 is merged or closed.
+- **Done when.**
+  - `evals/variants/` has a variant that sets `prompt_addendum` and nothing else, with one
+    paragraph: a question that asks for the figure of a source other than this warehouse, or
+    about a chain or a protocol version it does not hold, is refused, even when the same pool
+    exists here. It is written from the `dev` cases only; no `test` question, answer or
+    transcript is read. `src/agent/` does not change.
+  - A seventh entry in `docs/EVAL_PREREGISTRATION.md`, with nothing above it changed, says:
+    the SHA-256 of the variant's two files and of the system prompt it sends; the baseline,
+    which is the three runs named in the note of 2026-12-22; and, for the three measures of
+    `evalkit.means` on `test`, the baseline's count per run, mean, spread and margin, read
+    from those files.
+  - Its rule, as drafted in #98: the paragraph is adopted only if the mean of refusals on the
+    60 `test` cases with no answer rises by more than the baseline's spread, and the guards on
+    the 110 cases with an answer (right, and refused) hold under decision 29. The baseline
+    refused 55, 54 and 55, so the mean has to be above 55.67. Otherwise the default stays.
+  - It says how much there is to gain: on `test` the baseline missed 5 of 18 `other-chain` runs
+    and 3 of 18 `other-sources` runs (`evalkit.failures --family-counts`, counts only), so
+    fixing every one adds 2.67 cases to the mean, and a result short of the rule may be a
+    gain too small to see.
+  - It fixes the runs: three, golden set v2, split `all`, one repetition, and what is done with
+    a run that is incomplete or has an error. A test loads the variant and checks that it
+    changes the prompt and nothing else. Nothing is dispatched.
 
 ## R15. The coverage default leaves `other-pool` questions without an answer at the 6-call cap
 
@@ -411,6 +438,10 @@ bottom.
 - Status: todo
 - Note: decided on 2026-12-22, by delegation (decision 30): it goes ahead. It adds no
   dependency and changes no schema, and an open format is what other engines read.
+- Note: 2026-12-27: its test cannot be done as written: `file()` reads files on the ClickHouse
+  server, which runs in a container and does not see what a script writes under
+  `config.data_dir()`. R31 is the same export with a test that does not need it, and replaces
+  this task.
 - Pillar: C
 - Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111
 - **Why.** The marts can only be read through ClickHouse. A lakehouse-style export in an
@@ -619,3 +650,66 @@ bottom.
   finished, the swaps per pool, the result of the internal comparison and the pool-days
   compared and flagged. It says what the seven runs show and what they do not, and a day whose
   run finished later than the next UTC day is not counted.
+
+## R30. The page of the agent's answers shows a run of today's default
+
+- Tags: `ready`
+- Status: todo
+- Pillar: B
+- Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126, which changed the default
+- **Why.** Competence: a public demo that shows the agent as it is. `docs/agent.html` is where
+  a reader who runs no code sees the agent answer, and it is built from a run of 2026-10-20.
+  The default prompt changed on 2026-12-22 (R03), so the page says of itself that it is "a run
+  of an earlier default". Three complete runs of the new one are committed.
+- **Done when.**
+  - `RESULTS` in `scripts/build_agent_page.py` is
+    `evals/results/2026-12-22_coverage-default_51124729867.json`, the first of the three runs
+    the sixth entry's rule was applied to, whatever its six questions look like. The script's
+    docstring says so in place of what it says about the run of October.
+  - `docs/agent.html` is built again with the script, which needs no server and no key, and
+    says that the run was asked with the default. The rule that picks the six questions does
+    not change.
+  - In that file one of the six ends `ungrounded` and two end with no answer submitted, and
+    `test_every_answer_on_the_page_is_the_one_the_file_holds` accepts only `answered` and
+    `refused`. It checks each of the four endings against what the file holds, and is not made
+    weaker for the two it covers today.
+
+## R31. The daily mart as Parquet that other engines read exactly
+
+- Tags: `ready`
+- Status: todo
+- Pillar: C
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/111, as R20, which this replaces
+- **Why.** Competence: publishing a table in an open format. `fct_pool_daily` can only be read
+  through ClickHouse. ClickHouse writes Parquet itself, so this needs no dependency, but the
+  mart's amounts are `Decimal(76, 18)` (`evals/fixture/schema.sql`), wider than the 38 digits
+  many engines stop at: tried on 2026-12-27 outside this repository, DuckDB read such a column
+  as a floating-point number and lost digits, and read a `Decimal(38, 18)` one exactly.
+- **Done when.**
+  - A script under `scripts/` asks ClickHouse for `fct_pool_daily` with SELECT only, in Parquet
+    over the connection the project already uses, and writes
+    `<data dir>/export/fct_pool_daily/pool=<address>/month=<YYYY-MM>/data.parquet`, one file per
+    pool and month with rows, and `manifest.json` with each file's rows, first and last date and
+    SHA-256. It refuses a directory inside the working copy.
+  - The four amount columns are cast to `Decimal(38, 18)` in the query. An amount that does not
+    fit stops the export with an error; it is never rounded or cut.
+  - Tests with a fake client, no server, cover the paths, the manifest, the cast in the query
+    and the refused directory.
+  - A test in `tests/test_marts_fixture.py`, which the CI job with a server already runs, exports
+    the fixture, loads the files into a second table of a `test_*` database over the same
+    connection, not with `file()`, and compares every row with the mart. It drops what it
+    creates, also when it fails.
+  - `README.md` says how to run it. No table definition and no workflow changes.
+
+## R32. Run the refusal paragraph of R14 and apply its rule
+
+- Tags: `needs-run`
+- Status: todo
+- Pillar: D
+- Added by: https://github.com/orwee/univ3-clickhouse-indexer/pull/98, the second half of R14
+- **Why.** The README's "Still open": refusals are the weak spot. R14 writes the change and
+  the rule; this one finds out whether it helps.
+- **Done when.** With R14 in `main`, the three runs its entry fixes have been made within the
+  budget of decision 30, their files are in `evals/results/`, and `docs/EVALS.md` has a section
+  with the rule applied as it was written, by `evalkit.means`, whatever it says. If the rule
+  says to adopt the paragraph, the change to the default prompt is a task of its own.
