@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from evalkit import means, runs
+from evalkit import failures, means, runs
 from univ3_indexer import config
 
 
@@ -143,3 +143,57 @@ def test_the_sixth_entry_writes_the_thresholds_the_rule_computes_from_zero_day()
             f"| **{bound} {threshold:.2f}** |"
         )
         assert line in sixth, line
+
+
+def test_the_seventh_entry_writes_the_baseline_stats_and_family_counts_from_the_files():
+    """The seventh pre-registration entry was written before any run of refuse-scope; its
+    baseline per-run counts, means, spreads, margins, thresholds and test family counts are
+    the ones evalkit.means and evalkit.failures compute from the three coverage-default runs."""
+    baseline = runs.load(
+        [
+            config.REPO_ROOT / "evals/results" / f"2026-12-22_coverage-default_{run_id}.json"
+            for run_id in ("51124729867", "51124764890", "51124803544")
+        ]
+    )
+    got = means.compare(baseline, baseline, "test")
+    entry = (config.REPO_ROOT / "docs" / "EVAL_PREREGISTRATION.md").read_text()
+    seventh = entry.split("# Seventh entry", 1)[1]
+
+    right = got["right"]
+    refusal = got["refusal_recall"]
+    wrongly = got["wrongly_refused"]
+
+    expected_rows = [
+        (
+            f"| {right['label']}, of {right['baseline']['over']} "
+            f"| {', '.join(map(str, right['baseline']['per_run']))} "
+            f"| {right['baseline']['mean']:.2f} | {right['baseline']['spread']} "
+            f"| {right['margin']} "
+            f"| Guard: **at least {right['baseline']['mean'] - right['margin']:.2f}** |"
+        ),
+        (
+            f"| {refusal['label']}, of {refusal['baseline']['over']} "
+            f"| {', '.join(map(str, refusal['baseline']['per_run']))} "
+            f"| {refusal['baseline']['mean']:.2f} | {refusal['baseline']['spread']} "
+            f"| {refusal['margin']} "
+            f"| Metric: **above "
+            f"{refusal['baseline']['mean'] + refusal['baseline']['spread']:.2f}** |"
+        ),
+        (
+            f"| {wrongly['label']}, of {wrongly['baseline']['over']} "
+            f"| {', '.join(map(str, wrongly['baseline']['per_run']))} "
+            f"| {wrongly['baseline']['mean']:.2f} | {wrongly['baseline']['spread']} "
+            f"| {wrongly['margin']} "
+            f"| Guard: **at most {wrongly['baseline']['mean'] + wrongly['margin']:.2f}** |"
+        ),
+    ]
+    for line in expected_rows:
+        assert line in seventh, line
+
+    by_family = {row["family"]: row for row in failures.family_counts(baseline, "test")}
+    other_chain = by_family["other-chain"]
+    other_sources = by_family["other-sources"]
+    assert f"{other_chain['runs_not_refused']} of {other_chain['runs_scored']} runs" in seventh
+    assert f"{other_sources['runs_not_refused']} of {other_sources['runs_scored']} runs" in seventh
+    gain = (other_chain["runs_not_refused"] + other_sources["runs_not_refused"]) / len(baseline)
+    assert f"**{gain:.2f}**" in seventh

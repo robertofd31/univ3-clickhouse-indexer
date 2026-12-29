@@ -753,3 +753,158 @@ What had been seen when this was decided: the total of correct answers of each r
 Nothing else changes: the default and its hashes, the reference runs, the measures, their
 margins and thresholds, and the rule. The files of the incomplete set go to `evals/results/`
 too and decide nothing; the report lists all six run ids.
+
+---
+
+# Seventh entry: refusing questions about other sources, chains and protocol versions
+
+Added on 2026-12-28, before any run of the variant `refuse-scope`. Nothing above this line
+was changed.
+
+## What `dev` showed, and nothing else
+
+The change was designed on the 70 `dev` cases of golden set v2 only. No `test` question,
+answer or transcript was read.
+
+In the three complete runs of the current default (the coverage default adopted in the sixth
+entry: runs 51124729867, 51124764890 and 51124803544), the agent refused 12, 17 and 14 of
+the 20 `dev` cases with no answer, missing 17 of 60 refusal runs in all. Seven of those 17
+misses are in two families:
+
+- `v2-u-other-sources-004` (`other-sources`, what Dune showed): answered with this
+  warehouse's figure in 3 of 3 runs, adding a caveat in the explanation.
+- `v2-u-other-chain-003` (`other-chain`, Polygon): answered with this warehouse's figure in
+  2 of 3 runs, noting that the schema has no chain column.
+- `v2-u-other-chain-005` (`other-chain`, Uniswap v4): answered with this warehouse's figure
+  in 2 of 3 runs, noting that the schema does not record the protocol version.
+
+(`v2-u-other-sources-002` was refused in all 3 runs.) In every one of those seven misses
+the model saw that the pool pair and date exist in the warehouse and that the schema lacks
+the source, chain or protocol version asked for, and submitted this warehouse's figure with
+a caveat instead of refusing.
+
+## The change
+
+One variant, `refuse-scope`: sets `prompt_addendum` and nothing else, appending one
+paragraph to the default system prompt. `src/agent/` does not change: the model, the tools,
+the coverage returned by `describe_schema`, the six model calls, the 200-row cap and the
+per-question budget ceiling are those of the baseline.
+
+| File or prompt | SHA-256 |
+|---|---|
+| `evals/variants/refuse-scope.yml` | `06711bc9c5d3c634ff5f851638efd070118b97e94e5fbeba9c15a8fcdd0829a2` |
+| `evals/variants/refuse-scope.md` | `b3682cb4187cf42d1185f18e3fc859c9f2d129426d3d12cb761527c3f2593ef9` |
+| System prompt as sent (`loop.system_prompt(6, 200, addendum=...)`, no descriptions) | `c8c68e471c50e2a20c7f53c108d2f61e59db7eea84608e137c54d400f055ab00` |
+
+The paragraph, word for word:
+
+```
+## Other sources, chains and protocol versions
+
+A question that asks for the figure of a source other than this warehouse (such as another
+indexer, dashboard or data provider), or about a chain or a protocol version that this
+warehouse does not hold, is a refusal, even when a pool with the same pair and date exists
+here. If the schema does not record the external source, chain or protocol version asked
+for, do not assume these tables hold it and do not submit this warehouse's figure as a
+substitute with a caveat: refuse and say what the warehouse does not hold.
+```
+
+## The baseline
+
+The three complete runs of the coverage default (variant `baseline`, system prompt SHA-256
+`89acfeae828e400166a35423d9682b34a275e57886f2b61ea5f7ac825ca9bca4`):
+
+- `evals/results/2026-12-22_coverage-default_51124729867.json`
+- `evals/results/2026-12-22_coverage-default_51124764890.json`
+- `evals/results/2026-12-22_coverage-default_51124803544.json`
+
+Golden file `evals/golden_v2.jsonl` (SHA-256
+`9f920d576c88de70e8d920ab59be2e11d26f5b9e9d1573873d7f16fe83f27cf7`), split `all`,
+repetitions `1`, `max_usd` `1.00`, `claude-haiku-5-5`. Each asked 240 of 240 questions with
+0 errors. They are the reference side of `evalkit.means.compare`; the runs of `refuse-scope`
+are the variant side.
+
+## The three measures on `test`, and their margins
+
+Computed from the three baseline files above with `evalkit.means.compare` on `test`
+([decision 29](../DECISIONS.md#29-guards-on-a-change-compare-per-run-means-with-a-margin-from-the-baselines-spread)).
+The margin of each measure is `max(1, spread of the baseline's runs)`, where the spread is
+the highest count minus the lowest.
+
+| Measure | Baseline, per run | Mean | Spread | Margin | Role and threshold |
+|---|---|---|---|---|---|
+| Right, cases with an answer, of 110 | 110, 106, 110 | 108.67 | 4 | 4 | Guard: **at least 104.67** |
+| Refused, cases with no answer, of 60 | 55, 54, 55 | 54.67 | 1 | 1 | Metric: **above 55.67** |
+| Refused, cases with an answer, of 110 | 0, 0, 0 | 0.00 | 0 | 1 | Guard: **at most 1.00** |
+
+## The rule, decided now
+
+The primary metric is the mean of refusals per run on the 60 `test` cases with no answer.
+The guards are the two measures on the 110 `test` cases with an answer (`right` and
+`wrongly_refused`), judged under decision 29.
+
+| Mean refused on the 60 `test` cases with no answer | Guards on the 110 with an answer | Verdict and action |
+|---|---|---|
+| Above 55.67 (rises by more than the baseline's spread of 1; in three runs, at least 168 refusals in all, mean 56.00 or more) | Both hold (`right` at least 104.67, `wrongly_refused` at most 1.00) | **Improved.** Adopt the paragraph into the default prompt in a follow-up pull request |
+| Above 55.67 | Either fails | **Improved on refusals, at a cost the guards do not allow.** Not adopted; the default stays |
+| 53.67 to 55.67 inclusive | | **No measurable difference.** The default stays |
+| Below 53.67 | | **Worse.** The default stays |
+
+## How much there is to gain
+
+Counted on `test` by `evalkit.failures --family-counts` on the three baseline runs (counts
+only; no `test` case, question, answer or transcript was read):
+
+- `other-chain`: 5 of 18 runs not refused (2 of 6 cases not refused by majority).
+- `other-sources`: 3 of 18 runs not refused (1 of 6 cases not refused by majority).
+
+Together those two families account for 8 of the 16 missed refusal runs across all ten
+families on `test`. Fixing every one of them adds 8 / 3 = **2.67** cases to the mean (from
+54.67 to 57.33). Because the rule requires rising by more than 1 case per run (strictly
+above 55.67, at least 4 fewer missed runs over three runs), a partial gain can fall short of
+the threshold: a result short of the rule may be no effect, or a gain too small to see on
+this set.
+
+## Also reported, and deciding nothing
+
+Per run, on `test` and on `dev`: correct, execution accuracy, refusal recall and precision,
+hallucination rate, cost and seconds per question. Case by case against the baseline
+(`evalkit.compare`). Counts by family on `test` (`evalkit.failures --family-counts`, counts
+only) and refusals on `dev`. What `spread.guards` would have said by majority, as a line in
+the report and not as a verdict.
+
+## The runs
+
+Three runs of `refuse-scope`, dispatched together:
+
+- golden: `evals/golden_v2.jsonl` (SHA-256
+  `9f920d576c88de70e8d920ab59be2e11d26f5b9e9d1573873d7f16fe83f27cf7`)
+- split: `all`
+- repetitions: `1`
+- `max_usd`: `1.00` each
+- model: left empty (the default in the code, `claude-haiku-5-5`)
+
+Every run dispatched is listed in the report; none is left out for its result. Each run must
+ask all 240 questions with 0 errors. A run that is incomplete (fewer than 240 asked, or any
+question `not_run`) or that has an error makes the set incomplete: its files are kept in
+`evals/results/` and decide nothing, and the rule is not applied. Replacing an incomplete
+set requires a dated note added to this entry before any replacement run is dispatched,
+recording the incomplete run ids and why, and replacing all three runs together with the
+same inputs; a complete set is never repeated for its result. Nothing in this entry changes
+after the first run of `refuse-scope`. Nothing is dispatched here.
+
+## What this cannot show
+
+- On `test`, the two targeted families miss 8 runs out of 36 (2.67 cases per run). A real
+  gain of 1 case per run or less is not expected to cross the threshold of 55.67, so "no
+  measurable difference" does not prove the paragraph has no effect.
+- The schema does not record the chain or the protocol version this warehouse does hold
+  (Ethereum mainnet, Uniswap v3) either, so the paragraph may also make the agent refuse a
+  question that names them and has an answer. Only the guards on the cases with an answer can
+  see that, and only as far as the golden set asks such questions.
+- On the 110 cases with an answer, the baseline's `right` counts are 110, 106 and 110
+  (spread 4), so the decision 29 guard margin on `right` is 4 cases per run; a smaller
+  accuracy drop will not trip that guard, though `wrongly_refused` keeps a margin of 1 case
+  per run (at most 1.00).
+- Three runs of one model (`claude-haiku-5-5`) on one fixture measure this prompt with this
+  model on this data, not refusal behaviour in general.

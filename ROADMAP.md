@@ -277,8 +277,8 @@ bottom.
 
 ## R14. Pre-register a refusal paragraph for other sources and other protocol versions
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/144
 - Pillar: D
 - Note: decided on 2026-12-27, by delegation (decision 30): this task is now only the variant
   and its entry, which need no model, and the runs are R32. The change is measured as a
