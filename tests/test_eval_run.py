@@ -984,3 +984,31 @@ def test_the_default_prompt_is_the_one_the_sixth_entry_freezes():
     ):
         digest = hashlib.sha256((config.REPO_ROOT / name).read_bytes()).hexdigest()
         assert f"| `{name}`" in sixth and digest in sixth, name
+
+
+def test_the_variant_refuse_scope_changes_only_the_prompt_and_is_frozen_in_the_seventh_entry():
+    """evals/variants/refuse-scope.yml sets prompt_addendum and nothing else. Its two file
+    hashes and the resulting system prompt hash are the ones written in the seventh entry of
+    docs/EVAL_PREREGISTRATION.md before any run of it."""
+    variant = variants.load("refuse-scope", run.DEFAULT_VARIANTS, config.REPO_ROOT)
+    assert (variant.model, variant.descriptions, variant.max_usd_per_question) == (None, None, None)
+    assert not variant.prompt_cache and variant.provider == "anthropic" and not variant.docs_tool
+    assert variant.prompt_addendum.startswith("## Other sources, chains and protocol versions")
+    assert variant.files == {
+        "evals/variants/refuse-scope.yml": (
+            "06711bc9c5d3c634ff5f851638efd070118b97e94e5fbeba9c15a8fcdd0829a2"
+        ),
+        "evals/variants/refuse-scope.md": (
+            "b3682cb4187cf42d1185f18e3fc859c9f2d129426d3d12cb761527c3f2593ef9"
+        ),
+    }
+    plain = loop.system_prompt(6, 200)
+    with_it = loop.system_prompt(6, 200, addendum=variant.prompt_addendum)
+    assert with_it == plain.rstrip("\n") + "\n\n" + variant.prompt_addendum.strip() + "\n"
+    assert with_it != plain
+    prompt_sha = hashlib.sha256(with_it.encode("utf-8")).hexdigest()
+    assert prompt_sha == "c8c68e471c50e2a20c7f53c108d2f61e59db7eea84608e137c54d400f055ab00"
+    entry = (config.REPO_ROOT / "docs" / "EVAL_PREREGISTRATION.md").read_text()
+    seventh = entry.split("# Seventh entry", 1)[1]
+    for sha in (*variant.files.values(), prompt_sha):
+        assert sha in seventh, sha

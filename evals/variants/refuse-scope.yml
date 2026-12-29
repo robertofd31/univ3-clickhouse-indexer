@@ -1,0 +1,9 @@
+# One change against the baseline (the coverage default): a paragraph appended to the system
+# prompt, saying that a question asking for the figure of another source, or about a chain or
+# a protocol version this warehouse does not hold, is refused even when the same pool exists
+# here. Nothing else is set.
+#
+# Written from the dev cases of golden set v2 only, never from test. What is measured, the
+# guards and the rule were written down before any run of it:
+# docs/EVAL_PREREGISTRATION.md, seventh entry.
+prompt_addendum: refuse-scope.md
