@@ -602,8 +602,8 @@ bottom.
 
 ## R27. A day cut short stops the next day's run too
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/145
 - Pillar: A
 - Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/121
 - **Why.** GOAL.md, criterion 4. `check_day` (R18) fails the run of a day that was cut short, so dbt does not model
