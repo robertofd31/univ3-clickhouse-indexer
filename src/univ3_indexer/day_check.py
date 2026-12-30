@@ -1,16 +1,20 @@
-"""Is the UTC day that was just loaded all there? The check the daily DAG runs before dbt.
+"""Are the UTC day just loaded and the day before it all there? The DAG's check before dbt.
 
     python -m univ3_indexer.day_check --date 2026-10-01
 
-It reads, for that day, the swap count of each pool listed in pools.yml and the time of the
-latest swap of all of them together, from the raw table, and exits non-zero when the day
-looks cut short. The DAG's `check_day` task runs it between `load_swaps` and `dbt_run`, so
-that a day that stopped early is not modelled and reconciled as if it were whole.
+It reads, for that day and for the day before it, the swap count of each pool listed in
+pools.yml and the time of the latest swap of all of them together, from the raw table, and
+exits non-zero when either day looks cut short, naming it in the reason. The DAG's
+`check_day` task runs it between `load_swaps` and `dbt_run`, so that a day that stopped
+early is not modelled and reconciled as if it were whole — neither in its own run nor in the
+next day's run, which rebuilds the marts from the whole raw table. The day before is not
+judged when it is earlier than `FIRST_FULL_DAY` (2026-08-10, `START_DATE` in
+`airflow/dags/univ3_daily.py`, because the data begins in the middle of 2026-08-09).
 
-The data is historical, so the day is compared with itself (the run's logical date) and not
-with the clock: a freshness check against now would fail on every run.
+The data is historical, so each day is compared with itself and not with the clock: a
+freshness check against now would fail on every run.
 
-What it says:
+What it says for each judged day:
 
 - **incomplete** when no listed pool has a swap that day;
 - **incomplete** when the latest swap of the listed pools together is more than `MARGIN`
@@ -23,9 +27,10 @@ What it says:
 swap every 5.8 seconds on average, so a last hour with none would be some 600 average gaps
 in a row. The longest gap between two swaps was not measured: it needs the raw table.
 
-What it does not see: a day cut short less than `MARGIN` before its end, and a hole in the
-middle of a day. The landing zone's own check (`landing.check_coverage`) and the loader's
-comparison with it are what cover block ranges; this one only looks at the clock of the day.
+What it does not see: a day cut short less than `MARGIN` before its end, a hole in the
+middle of a day, and a short day older than the day before. The landing zone's own check
+(`landing.check_coverage`) and the loader's comparison with it are what cover block ranges;
+this one only looks at the clock of the day and the day before it.
 """
 
 from __future__ import annotations
@@ -41,6 +46,12 @@ from univ3_indexer import config
 from univ3_indexer.pools import load_pools
 
 MARGIN = dt.timedelta(hours=1)
+
+# The first full UTC day of the data (the data begins in the middle of 2026-08-09). Must
+# match START_DATE in airflow/dags/univ3_daily.py; Airflow runs in its own Python without
+# this package (airflow/Dockerfile), so each file holds the date and tests/test_day_check.py
+# holds them equal.
+FIRST_FULL_DAY = dt.date(2026, 8, 10)
 
 # Neither alias is a column of the table: an alias that shadows a column is substituted
 # inside the other aggregate (DECISIONS.md, "Agent corrections", 2026-09-19).
@@ -58,6 +69,18 @@ class Verdict:
     reason: str
     # Listed pools with no swap that day, in the order they were given. Reported, not failed on.
     without_swaps: tuple[str, ...]
+
+
+def days_to_check(day: dt.date, first_full_day: dt.date = FIRST_FULL_DAY) -> tuple[dt.date, ...]:
+    """The UTC days `--date day` judges, in chronological order.
+
+    Judges the day before `day` as well, unless that day is earlier than `first_full_day`
+    (the partial first day of the data, or anything before it).
+    """
+    previous = day - dt.timedelta(days=1)
+    if previous < first_full_day:
+        return (day,)
+    return (previous, day)
 
 
 def verdict(
@@ -123,14 +146,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     database = args.database or config.load_clickhouse_config().database
     labels = {pool.key: pool.label for pool in load_pools()}
-    swaps, latest = read(ch.connect(database=database), database, args.date, list(labels))
-    result = verdict(args.date, swaps, latest)
-    for pool, count in swaps.items():
-        print(f"{pool}  {labels[pool]:20} swaps={count}")
-    for pool in result.without_swaps:
-        print(f"no swap on {args.date}: {labels[pool]} ({pool}). Reported, not a failure")
-    print(("complete: " if result.complete else "INCOMPLETE: ") + result.reason)
-    return 0 if result.complete else 1
+    client = ch.connect(database=database)
+    all_complete = True
+    for day in days_to_check(args.date):
+        swaps, latest = read(client, database, day, list(labels))
+        result = verdict(day, swaps, latest)
+        for pool, count in swaps.items():
+            print(f"{day}  {pool}  {labels[pool]:20} swaps={count}")
+        for pool in result.without_swaps:
+            print(f"no swap on {day}: {labels[pool]} ({pool}). Reported, not a failure")
+        print(("complete: " if result.complete else "INCOMPLETE: ") + result.reason)
+        all_complete = all_complete and result.complete
+    return 0 if all_complete else 1
 
 
 if __name__ == "__main__":
