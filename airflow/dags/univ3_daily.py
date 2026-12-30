@@ -28,6 +28,8 @@ import pipeline_alert  # noqa: E402
 PROJECT = "/opt/project"
 
 # The first full UTC day of the data: the data starts in the middle of 2026-08-09.
+# Must match FIRST_FULL_DAY in src/univ3_indexer/day_check.py (checked by
+# tests/test_day_check.py); Airflow's Python does not import univ3_indexer.
 START_DATE = dt.datetime(2026, 8, 10, tzinfo=dt.UTC)
 
 # uv must not touch the network or the lock file when a task starts.
@@ -69,10 +71,13 @@ with DAG(
         task_id="load_swaps",
         bash_command=RUN + "make load",
     )
-    # Is the day that was just loaded all there? Exits non-zero, with the reason in the log,
-    # when no listed pool has a swap that day or the latest one is more than an hour before
-    # the day's end (src/univ3_indexer/day_check.py), so that dbt does not model a day that
-    # stopped early.
+    # Are the day that was just loaded and the day before it all there? Exits non-zero, with
+    # the reason in the log, when either day has no swap in any listed pool or its latest swap
+    # is more than an hour before the day's end (src/univ3_indexer/day_check.py), so that dbt
+    # does not model a day that stopped early — neither in its own run nor in the next day's.
+    # The day before is not judged when it is earlier than START_DATE. Still does not see a
+    # day cut short in its last hour, a hole in the middle of a day, or a short day older than
+    # the day before.
     check_day = BashOperator(
         task_id="check_day",
         bash_command=RUN
