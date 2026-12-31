@@ -114,7 +114,7 @@ def parse_line(line: bytes | str) -> dict | None:
     """The span one line holds, or None when the line is malformed."""
     try:
         span = json.loads(line)
-    except ValueError:  # not JSON, or bytes that are not text
+    except (ValueError, RecursionError):  # not JSON, bytes that are not text, or nested too deep
         return None
     if not isinstance(span, dict) or any(field not in span for field in FIELDS):
         return None
