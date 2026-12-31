@@ -624,8 +624,8 @@ bottom.
 
 ## R28. A traces line nested too deep is a malformed line
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/146
 - Pillar: D
 - Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/121
 - **Why.** GOAL.md, criterion 3. `python -m agent.trace_summary` promises to count malformed lines and go on.
