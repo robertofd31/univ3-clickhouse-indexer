@@ -197,6 +197,38 @@ def test_bytes_that_are_not_text_are_a_malformed_line(tmp_path):
     assert summary.malformed == 1 and summary.spans == 2
 
 
+def test_parse_line_returns_none_for_a_line_nested_too_deep():
+    deep = "[" * 200_000
+    assert trace_summary.parse_line(deep) is None
+    assert trace_summary.parse_line(deep.encode()) is None
+
+
+def test_a_line_nested_too_deep_is_a_malformed_line(tmp_path):
+    path = write(
+        tmp_path / "traces.jsonl",
+        span(A, "llm.complete", 0.4),
+        "[" * 200_000,
+        root(A, 1.0),
+    )
+    summary = trace_summary.summarize(path)
+    assert summary.malformed == 1 and summary.spans == 2
+    assert summary.questions == [
+        trace_summary.Question(
+            trace_id=A,
+            has_root=True,
+            status="answered",
+            seconds=1.0,
+            model_calls=1,
+            tool_calls=0,
+            slowest=("llm.complete", 0.4),
+        )
+    ]
+    assert summary.durations == [
+        trace_summary.Durations("agent.ask", 1, 1.0, 1.0),
+        trace_summary.Durations("llm.complete", 1, 0.4, 0.4),
+    ]
+
+
 def test_an_empty_line_is_skipped_and_not_counted(tmp_path):
     path = write(tmp_path / "traces.jsonl", "", root(A, 1.0), "   ", "")
     summary = trace_summary.summarize(path)
