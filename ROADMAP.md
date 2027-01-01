@@ -653,8 +653,8 @@ bottom.
 
 ## R30. The page of the agent's answers shows a run of today's default
 
-- Tags: `ready`
-- Status: todo
+- Tags: `done`
+- Status: done: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/147
 - Pillar: B
 - Added by: https://github.com/robertofd31/univ3-clickhouse-indexer/pull/126, which changed the default
 - **Why.** Competence: a public demo that shows the agent as it is. `docs/agent.html` is where
