@@ -126,21 +126,46 @@ def test_every_statement_on_the_page_ran_for_that_question_in_the_file(page, dev
     assert len(re.findall(r"<pre", page)) == len(re.findall(r'<pre class="sql">', page))
 
 
+def check_card_answer(markup: str, result: dict) -> None:
+    """Check one card's answer, explanation and ungrounded note against the file's result."""
+    status, answer = result["status"], result["answer"]
+    values = texts(r'<b class="value">(.*?)</b>', markup)
+    units = texts(r'<span class="unit">(.*?)</span>', markup)
+    reasons = texts(r'<p class="reason">(.*?)</p>', markup)
+    ended = texts(r'<p class="ended"><code>(.*?)</code></p>', markup)
+    explanations = texts(r'<p class="explanation">(.*?)</p>', markup)
+    said = text_of(markup)
+    if status == "refused":
+        assert not values and not units and not ended
+        assert "A refusal." in said and reasons == [answer["refusal_reason"]]
+        assert "Marked ungrounded:" not in said
+        expected_explanation = [answer["explanation"]] if answer["explanation"] else []
+    elif status in ("answered", "ungrounded"):
+        assert not reasons and not ended
+        if isinstance(answer["value"], str):
+            assert values == [answer["value"]]
+        else:
+            assert [json.loads(value) for value in values] == [answer["value"]]
+        assert units == ([answer["unit"]] if answer.get("unit") else [])
+        assert ("Marked ungrounded:" in said) == (status == "ungrounded")
+        expected_explanation = [answer["explanation"]] if answer["explanation"] else []
+    elif status == "no_answer":
+        assert answer is None and not values and not units and not reasons
+        assert "No answer was submitted." in said
+        assert ended == [result.get("reason") or status]
+        assert "Marked ungrounded:" not in said
+        expected_explanation = []
+    else:
+        raise AssertionError(f"unexpected result status on the page: {status!r}")
+    assert explanations == expected_explanation
+    if not expected_explanation:
+        assert "The agent submitted no explanation." in said
+
+
 def test_every_answer_on_the_page_is_the_one_the_file_holds(page, dev):
     _, records = dev
     for case_id, markup in cards(page).items():
-        result = records[case_id]["result"]
-        answer = result["answer"]
-        values = texts(r'<b class="value">(.*?)</b>', markup)
-        reasons = texts(r'<p class="reason">(.*?)</p>', markup)
-        if result["status"] == "refused":
-            assert not values and reasons == [answer["refusal_reason"]]
-        else:
-            assert result["status"] == "answered" and not reasons
-            assert [json.loads(value) for value in values] == [answer["value"]]
-            assert texts(r'<span class="unit">(.*?)</span>', markup) == [answer["unit"]]
-        explanations = texts(r'<p class="explanation">(.*?)</p>', markup)
-        assert explanations == ([answer["explanation"]] if answer["explanation"] else [])
+        check_card_answer(markup, records[case_id]["result"])
 
 
 def test_every_score_on_the_page_is_the_files(page, dev):
@@ -369,6 +394,46 @@ def test_a_question_that_ended_without_an_answer_shows_how_it_ended():
     assert "No answer was submitted." in said and "iteration_cap: 6 model calls" in said
     assert "The agent submitted no explanation." in said
     assert "Wrong: the question has an answer, and the agent ended without one." in said
+
+
+def test_check_card_answer_covers_all_four_endings_and_catches_mismatches():
+    with_answer, without = a_case("a", "x"), a_case("b", "y", expected=None)
+    for case, record in (
+        pair(with_answer, status="answered", value=5),
+        pair(with_answer, status="ungrounded", value=5),
+        pair(without, status="refused"),
+        pair(with_answer, status="no_answer"),
+    ):
+        (markup,) = cards(built([(case, record)])).values()
+        result = record["result"]
+        check_card_answer(markup, result)
+
+        broken = copy.deepcopy(result)
+        if result["status"] == "refused":
+            broken["answer"]["refusal_reason"] = "another reason"
+        elif result["status"] == "no_answer":
+            broken["reason"] = "another reason"
+        else:
+            broken["answer"]["value"] = 999
+        with pytest.raises(AssertionError):
+            check_card_answer(markup, broken)
+
+    ungrounded_case, ungrounded_record = pair(with_answer, status="ungrounded", value=5)
+    (ungrounded_markup,) = cards(built([(ungrounded_case, ungrounded_record)])).values()
+    answered_result = copy.deepcopy(ungrounded_record["result"])
+    answered_result["status"] = "answered"
+    with pytest.raises(AssertionError):
+        check_card_answer(ungrounded_markup, answered_result)
+    with pytest.raises(AssertionError):
+        check_card_answer(
+            ungrounded_markup.replace("Marked ungrounded:", "Note:"),
+            ungrounded_record["result"],
+        )
+
+    unexpected = copy.deepcopy(ungrounded_record["result"])
+    unexpected["status"] = "error"
+    with pytest.raises(AssertionError):
+        check_card_answer(ungrounded_markup, unexpected)
 
 
 def test_a_test_case_that_the_rule_would_pick_first_is_not_on_the_page():

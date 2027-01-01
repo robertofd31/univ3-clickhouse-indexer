@@ -7,14 +7,12 @@ what it answered, how it explained it and how the scorer judged it. No model is 
 server is read. Every question, statement, answer and explanation on the page is copied from
 one committed results file of the evaluation, and every figure is copied or counted from it.
 
-**Which file.** ``RESULTS``, one constant. It is one of the three complete runs of the
-variant ``baseline`` on golden set v2, of 2026-10-20 (docs/EVALS.md, "Baseline on v2: three
-complete runs"); of the three, the one that section lists first. Among the committed results
-those were the newest complete runs asked with the system prompt that was the default until
-2026-12-22: the file records its SHA-256, ``9df22d15...``, and DECISIONS.md, entry 28, "Outcome,
-in force", says which one replaced it. Nothing in the repository says which of the three to
-show, so the choice of the first is this script's. To show another run, change ``RESULTS`` and
-run the script again.
+**Which file.** ``RESULTS``, one constant. It is the first of the three runs of 2026-12-22
+that the sixth pre-registration entry's rule was applied to (docs/EVALS.md, "The same default
+under the per-run-means guards: adopted"), asked on golden set v2 with today's default
+(variant ``baseline``, system prompt SHA-256 ``89acfeae...``; DECISIONS.md, entry 28,
+"Outcome, in force"). ROADMAP.md, R30, asks for the first of the three, whatever its six
+questions look like. To show another run, change ``RESULTS`` and run the script again.
 
 Whether the file is a run of the default is computed on every build, not written:
 ``not_the_default`` compares what the file records (variant, the variant file's SHA-256,
@@ -58,7 +56,7 @@ from univ3_indexer.pools import load_pools
 
 REPO = config.REPO_ROOT
 PAGE = REPO / "docs" / "agent.html"
-RESULTS = REPO / "evals" / "results" / "2026-10-20_baseline_39403472270.json"
+RESULTS = REPO / "evals" / "results" / "2026-12-22_coverage-default_51124729867.json"
 SPLIT = "dev"
 
 # What "the default" is: the variant that sets nothing, with the limits of the warehouse file.
